@@ -1,0 +1,206 @@
+{
+  "nav": {
+    "home": "Inicio",
+    "chapters": "Capítulos",
+    "playground": "Espacio libre",
+    "reference": "Referencia",
+    "stats": "Estadísticas"
+  },
+  "home": {
+    "title": "Aprende SVG",
+    "subtitle": "Aprende a dibujar gráficos vectoriales escalables escribiendo código SVG interactivo.",
+    "start": "Comenzar el curso",
+    "features": {
+      "chapters": "12 capítulos",
+      "exercises": "47 ejercicios",
+      "challenges": "Retos visuales",
+      "editor": "Editor SVG en tiempo real",
+      "preview": "Cuadrícula de coordenadas"
+    },
+    "demo": {
+      "title": "Cómo funciona",
+      "write": "Escribes SVG",
+      "see": "Ves el resultado vectorial"
+    },
+    "continue": "Continuar donde lo dejaste",
+    "chapter": "Capítulo"
+  },
+  "chapters": {
+    "title": "Capítulos del curso",
+    "locked": "Bloqueado",
+    "completed": "Completado",
+    "current": "En curso",
+    "available": "Disponible",
+    "exercises": "ejercicios",
+    "start": "Comenzar",
+    "continue": "Continuar",
+    "review": "Repasar",
+    "teacher_badge": "Modo profesor: todos los capítulos disponibles"
+  },
+  "exercise": {
+    "check": "Comprobar",
+    "hint": "Pista",
+    "hint_num": "Pista",
+    "solution": "Ver solución",
+    "reset": "Reiniciar",
+    "clear": "Limpiar",
+    "next": "Siguiente ejercicio",
+    "prev": "Ejercicio anterior",
+    "back": "Volver al capítulo",
+    "correct": "¡Correcto! ¡Muy buen trabajo!",
+    "almost": "¡Casi lo tienes! Revisa estos detalles:",
+    "incorrect": "Incorrecto. Comprueba los requisitos:",
+    "points": "puntos",
+    "hint_warning": "Si usas una pista, ganarás menos puntos.",
+    "solution_warning": "Si ves la solución, obtendrás 0 puntos.",
+    "no_more_hints": "No hay más pistas disponibles.",
+    "solution_title": "Solución oficial",
+    "expected_preview": "Resultado esperado",
+    "your_preview": "Tu previsualización",
+    "missing": "Elementos pendientes de cumplir:",
+    "difficulty": {
+      "easy": "Fácil",
+      "medium": "Medio",
+      "hard": "Difícil",
+      "challenge": "Reto"
+    },
+    "types": {
+      "write": "Escribe SVG",
+      "visual_to_svg": "Reproduce el dibujo",
+      "svg_to_visual": "Interpretación",
+      "fix_errors": "Corrige errores",
+      "complete": "Completa el código",
+      "challenge": "Reto avanzado"
+    }
+  },
+  "playground": {
+    "title": "Espacio libre (Sandbox SVG)",
+    "subtitle": "Experimenta con formas, colores y rutas SVG libremente con cuadrícula interactiva.",
+    "editor": "Editor de código SVG",
+    "preview": "Lienzo de dibujo vectorial",
+    "grid_toggle": "Cuadrícula",
+    "bg_toggle": "Fondo",
+    "zoom_in": "+ Zoom",
+    "zoom_out": "- Zoom",
+    "reset_view": "Centrar",
+    "download_svg": "Descargar .SVG",
+    "download_png": "Exportar .PNG",
+    "copy": "Copiar código",
+    "copied": "¡Copiado al portapapeles!",
+    "clear": "Limpiar",
+    "templates": {
+      "label": "Plantillas de ejemplo",
+      "empty": "Lienzo vacío",
+      "shapes": "Formas básicas",
+      "rocket": "Cohete espacial",
+      "sunset": "Paisaje con degradado",
+      "badge": "Insignia geométrica",
+      "animated": "Animación orbital"
+    }
+  },
+  "reference": {
+    "title": "Guía de referencia rápida SVG",
+    "subtitle": "Todos los elementos, atributos y comandos de rutas más utilizados.",
+    "search_placeholder": "Busca etiquetas o atributos (ej: rect, path, fill, viewBox)...",
+    "th_element": "Elemento / Concepto",
+    "th_syntax": "Sintaxis & Atributos",
+    "th_result": "Previsualización"
+  },
+  "stats": {
+    "title": "Tu progreso de aprendizaje",
+    "subtitle": "Sigue tus logros en diseño vectorial y obtén tu certificado.",
+    "points": "Puntos acumulados",
+    "streak": "Racha de aciertos",
+    "exercises": "Ejercicios superados",
+    "accuracy": "Precisión global",
+    "badges_title": "Medallas y Logros",
+    "badges_subtitle": "Completa retos para desbloquear todas las medallas.",
+    "certificate_title": "Certificado de aprendizaje",
+    "certificate_desc": "Genera tu certificado acreditativo al completar el curso.",
+    "print_cert": "Imprimir / Guardar PDF",
+    "reset_title": "Reiniciar progreso",
+    "reset_btn": "Reiniciar datos",
+    "reset_confirm": "¿Seguro que quieres reiniciar todo tu progreso? Esta acción no se puede deshacer."
+  },
+  "teacher": {
+    "btn_title": "Acceso para el profesor",
+    "modal_title": "Modo Profesor",
+    "modal_desc": "Introduce la contraseña de profesor para desbloquear todos los capítulos y activar las soluciones:",
+    "password_placeholder": "Contraseña",
+    "activate": "Activar modo profesor",
+    "deactivate": "Desactivar modo profesor",
+    "wrong_pwd": "Contraseña incorrecta.",
+    "cancel": "Cancelar"
+  },
+  "student": {
+    "identify": "Identifícate",
+    "modal_title": "Identificación del Alumno",
+    "modal_desc": "Indica tu nombre y apellidos para personalizar el curso y tu certificado:",
+    "name_placeholder": "Nombre completo del alumno",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "clear": "Borrar nombre"
+  },
+  "chapters_data": {
+    "ch1": {
+      "title": "Primeros pasos con SVG",
+      "description": "Descubre qué son los gráficos vectoriales, el elemento <svg>, width, height y el viewBox.",
+      "objective": "Aprenderás la naturaleza del formato vectorial, la estructura básica del documento y cómo funciona el sistema de coordenadas cartesiano de SVG."
+    },
+    "ch2": {
+      "title": "Rectángulos y Cuadrados (<rect>)",
+      "description": "Domina la creación de cuadrados, rectángulos y esquinas redondeadas con rx y ry.",
+      "objective": "Aprenderás a posicionar y dimensionar rectángulos, aplicar colores de relleno y utilizar redondeos suaves para crear tarjetas e interfaces."
+    },
+    "ch3": {
+      "title": "Círculos y Elipses (<circle>, <ellipse>)",
+      "description": "Dibuja formas circulares y óvalos definiendo centros y radios en el espacio 2D.",
+      "objective": "Aprenderás las coordenadas de centro cx, cy y los radios r, rx y ry, así como la jerarquía de superposición visual de elementos."
+    },
+    "ch4": {
+      "title": "Líneas y Polilíneas (<line>, <polyline>)",
+      "description": "Conecta coordenadas con segmentos rectos y secuencias continuas de vértices.",
+      "objective": "Aprenderás a trazar segmentos entre puntos y a construir líneas en zigzag o trazados abiertos mediante listas de coordenadas."
+    },
+    "ch5": {
+      "title": "Polígonos (<polygon>)",
+      "description": "Construye figuras cerradas automáticas como triángulos, diamantes, hexágonos y estrellas.",
+      "objective": "Aprenderás la diferencia entre polyline y polygon, y cómo dibujar figuras geométricas cerradas complejas."
+    },
+    "ch6": {
+      "title": "Rellenos y Trazos (Fill & Stroke)",
+      "description": "Personaliza el grosor de trazo, extremos de línea, patrones discontinuos y opacidades.",
+      "objective": "Dominarás stroke-width, stroke-linecap, stroke-linejoin, stroke-dasharray y fill-opacity para estilos vectoriales precisos."
+    },
+    "ch7": {
+      "title": "Texto vectorial (<text>, <tspan>)",
+      "description": "Escribe tipografía escalable integrada en el dibujo, alineación y estilos multilínea.",
+      "objective": "Aprenderás a usar el elemento text, alinear con text-anchor (start, middle, end) y fragmentar estilos con tspan."
+    },
+    "ch8": {
+      "title": "Rutas básicas (<path>: M, L, H, V, Z)",
+      "description": "El elemento más potente de SVG: comandos de movimiento, líneas y cierre de trazado.",
+      "objective": "Aprenderás la sintaxis del mini-lenguaje del atributo d: comandos absolutos vs relativos, desplazamiento y trazado rectilíneo."
+    },
+    "ch9": {
+      "title": "Curvas de Bézier y Arcos (<path>: C, Q, A)",
+      "description": "Dibuja siluetas suaves, iconos orgánicos y círculos parciales con curvas matemáticas.",
+      "objective": "Aprenderás a controlar curvas cuadráticas (Q), cúbicas (C) y arcos elípticos (A) para modelar formas complejas como corazones u olas."
+    },
+    "ch10": {
+      "title": "Agrupación y Reutilización (<g>, <defs>, <use>)",
+      "description": "Organiza componentes modulares, hereda estilos y clona elementos con <use>.",
+      "objective": "Aprenderás a crear estructuras limpias y eficientes, definiendo símbolos en <defs> y aplicando transformaciones (rotate, scale, translate) en grupo."
+    },
+    "ch11": {
+      "title": "Degradados y Máscaras (<linearGradient>, <clipPath>)",
+      "description": "Crea transiciones de color suaves y recorta contenido con siluetas geométricas.",
+      "objective": "Aprenderás a definir gradientes lineales y radiales con <stop>, y a utilizar <clipPath> para crear máscaras vectoriales nítidas."
+    },
+    "ch12": {
+      "title": "Proyecto Final y Animaciones (<animate>)",
+      "description": "Da vida a tus ilustraciones con animaciones nativas SMIL y crea tu cohete espacial.",
+      "objective": "Integrarás todos los conceptos aprendidos durante el curso para crear un proyecto vectorial completo y animado."
+    }
+  }
+}

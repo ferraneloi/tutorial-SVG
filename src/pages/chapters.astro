@@ -1,0 +1,228 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CHAPTERS } from '../data/chapters';
+---
+
+<BaseLayout title="Capítols" activePage="chapters">
+  <div class="page-content">
+    <!-- Header -->
+    <div style="margin-bottom: 2rem;">
+      <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 0.5rem;" id="chapters-heading">
+        Capítols del curs
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 1.05rem;" id="chapters-sub">
+        Supera els exercicis en ordre seqüencial per desbloquejar els següents temes.
+      </p>
+      <div id="teacher-status-banner" style="display:none;margin-top:0.75rem;">
+        <span style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.4);border-radius:var(--radius-sm);padding:0.3rem 0.8rem;font-size:0.8rem;font-weight:700;color:var(--accent-hover);">
+          🎓 <span id="teacher-banner-text">Mode professor: tots els capítols disponibles</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Course Summary Metrics -->
+    <div class="card" style="margin-bottom: 2.5rem; background: var(--bg-card); border-color: var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;flex-wrap:wrap;gap:0.5rem;">
+        <span style="font-weight:700;font-size:0.95rem;color:var(--text-primary);" id="metric-prog-lbl">Progrés general</span>
+        <span style="font-weight:800;font-size:1.1rem;color:var(--accent-hover);" id="metric-prog-pct">0%</span>
+      </div>
+      <div class="progress-bar" style="height:10px;margin-bottom:1.25rem;">
+        <div class="progress-fill" id="metric-prog-fill" style="width: 0%;"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:1rem;text-align:center;">
+        <div style="background:var(--bg-tertiary);padding:0.75rem;border-radius:var(--radius-sm);">
+          <div style="font-size:1.2rem;font-weight:800;color:var(--text-primary);" id="metric-points">0</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;" id="metric-points-lbl">Punts totals</div>
+        </div>
+        <div style="background:var(--bg-tertiary);padding:0.75rem;border-radius:var(--radius-sm);">
+          <div style="font-size:1.2rem;font-weight:800;color:var(--text-primary);" id="metric-ch-done">0/12</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;" id="metric-ch-done-lbl">Capítols fets</div>
+        </div>
+        <div style="background:var(--bg-tertiary);padding:0.75rem;border-radius:var(--radius-sm);">
+          <div style="font-size:1.2rem;font-weight:800;color:var(--text-primary);" id="metric-accuracy">-</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;" id="metric-acc-lbl">Precisió</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chapters Grid -->
+    <div class="chapters-grid">
+      {CHAPTERS.map((chapter) => (
+        <a
+          href={`/chapter/${chapter.id}`}
+          class="chapter-card"
+          data-ch-card={chapter.id}
+          style={`--chapter-color: ${chapter.color}`}
+        >
+          <div class="chapter-card-header">
+            <div class="chapter-card-icon" style={`background: ${chapter.color}20; color: ${chapter.color};`}>
+              {chapter.icon}
+            </div>
+            <span class="badge" data-ch-badge={chapter.id}>Disponible</span>
+          </div>
+
+          <div>
+            <div class="chapter-card-num">Capítol {chapter.number}</div>
+            <h2 class="chapter-card-title" data-ch-title={chapter.id}>Capítol {chapter.number}</h2>
+            <p class="chapter-card-desc" data-ch-desc={chapter.id}>Descripció</p>
+          </div>
+
+          <!-- Mini chapter progress -->
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);margin-bottom:0.35rem;">
+              <span>{chapter.exerciseCount} exercicis</span>
+              <span data-ch-pct={chapter.id}>0%</span>
+            </div>
+            <div class="progress-bar" style="height:5px;">
+              <div class="progress-fill" data-ch-fill={chapter.id} style="width:0%;"></div>
+            </div>
+          </div>
+
+          <div class="chapter-card-footer">
+            <span data-ch-status={chapter.id} style="font-weight:600;">Començar</span>
+            <span style="font-size:1.1rem;">→</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { getProgress, isChapterAccessible, isTeacherMode } from '../utils/progress';
+  import { getLang, getTranslations } from '../utils/i18n';
+  import { CHAPTERS } from '../data/chapters';
+
+  const lang = getLang();
+  const tx = getTranslations(lang);
+  const progress = getProgress();
+
+  const el = (id: string) => document.getElementById(id);
+
+  // Apply translations
+  if (el('chapters-heading')) el('chapters-heading')!.textContent = tx.chapters.title;
+  if (el('chapters-sub')) el('chapters-sub')!.textContent = lang === 'ca'
+    ? 'Supera els exercicis en ordre seqüencial per desbloquejar els següents temes.'
+    : 'Supera los ejercicios en orden secuencial para desbloquear los siguientes temas.';
+  if (el('teacher-banner-text')) el('teacher-banner-text')!.textContent = tx.chapters.teacher_badge;
+  if (el('metric-prog-lbl')) el('metric-prog-lbl')!.textContent = lang === 'ca' ? 'Progrés general' : 'Progreso general';
+  if (el('metric-points-lbl')) el('metric-points-lbl')!.textContent = tx.stats.points;
+  if (el('metric-ch-done-lbl')) el('metric-ch-done-lbl')!.textContent = lang === 'ca' ? 'Capítols fets' : 'Capítulos hechos';
+  if (el('metric-acc-lbl')) el('metric-acc-lbl')!.textContent = tx.stats.accuracy;
+
+  // Summary Metrics
+  const totalChapters = CHAPTERS.length;
+  const completedChapters = Object.values(progress.chapters).filter(c => c.completed).length;
+  const overallPct = Math.round((completedChapters / totalChapters) * 100);
+
+  if (el('metric-prog-pct')) el('metric-prog-pct')!.textContent = `${overallPct}%`;
+  if (el('metric-prog-fill')) el('metric-prog-fill')!.style.width = `${overallPct}%`;
+  if (el('metric-points')) el('metric-points')!.textContent = progress.totalPoints.toString();
+  if (el('metric-ch-done')) el('metric-ch-done')!.textContent = `${completedChapters}/${totalChapters}`;
+
+  if (el('metric-accuracy')) {
+    if (progress.totalExercises > 0) {
+      const acc = Math.round((progress.correctExercises / progress.totalExercises) * 100);
+      el('metric-accuracy')!.textContent = `${acc}%`;
+    } else {
+      el('metric-accuracy')!.textContent = '-';
+    }
+  }
+
+  // Render chapter cards & access status
+  function renderChapters() {
+    const teacher = isTeacherMode();
+    const banner = el('teacher-status-banner');
+    if (banner) banner.style.display = teacher ? 'block' : 'none';
+
+    CHAPTERS.forEach((ch) => {
+      const card = document.querySelector(`[data-ch-card="${ch.id}"]`) as HTMLElement | null;
+      const badge = document.querySelector(`[data-ch-badge="${ch.id}"]`);
+      const titleEl = document.querySelector(`[data-ch-title="${ch.id}"]`);
+      const descEl = document.querySelector(`[data-ch-desc="${ch.id}"]`);
+      const pctEl = document.querySelector(`[data-ch-pct="${ch.id}"]`);
+      const fillEl = document.querySelector(`[data-ch-fill="${ch.id}"]`) as HTMLElement | null;
+      const statusEl = document.querySelector(`[data-ch-status="${ch.id}"]`);
+
+      // Text data
+      const chData = (tx.chapters_data as any)[ch.id];
+      if (titleEl && chData) titleEl.textContent = chData.title;
+      if (descEl && chData) descEl.textContent = chData.description;
+
+      // Completion & Exercise progress
+      const chProg = progress.chapters[ch.id];
+      const completedExercisesCount = chProg
+        ? Object.values(chProg.exercises).filter((e) => e.completed).length
+        : 0;
+      const chPct = Math.round((completedExercisesCount / ch.exerciseCount) * 100);
+
+      if (pctEl) pctEl.textContent = `${chPct}%`;
+      if (fillEl) fillEl.style.width = `${chPct}%`;
+
+      const accessible = isChapterAccessible(ch.id);
+
+      if (chProg?.completed) {
+        card?.classList.add('completed');
+        card?.classList.remove('locked');
+        if (badge) {
+          badge.textContent = tx.chapters.completed;
+          badge.className = 'badge badge-easy';
+        }
+        if (statusEl) statusEl.textContent = tx.chapters.review;
+        if (card) {
+          card.style.pointerEvents = 'auto';
+          card.style.opacity = '1';
+        }
+      } else if (teacher || accessible) {
+        card?.classList.remove('locked', 'completed');
+        if (badge) {
+          badge.textContent = tx.chapters.available;
+          badge.className = 'badge badge-medium';
+        }
+        if (statusEl) {
+          statusEl.textContent = completedExercisesCount > 0 ? tx.chapters.continue : tx.chapters.start;
+        }
+        if (card) {
+          card.style.pointerEvents = 'auto';
+          card.style.opacity = '1';
+        }
+      } else {
+        card?.classList.add('locked');
+        card?.classList.remove('completed');
+        if (badge) {
+          badge.textContent = tx.chapters.locked;
+          badge.className = 'badge';
+          badge.setAttribute('style', 'background:rgba(255,255,255,0.06);color:var(--text-muted);border:1px solid var(--border);');
+        }
+        if (statusEl) statusEl.textContent = tx.chapters.locked;
+        if (card) {
+          card.style.pointerEvents = 'none';
+          card.style.opacity = '0.6';
+        }
+      }
+    });
+  }
+
+  renderChapters();
+  window.addEventListener('teacher-mode-changed', renderChapters);
+
+  // Check URL locked redirect parameter and show notification
+  (function handleLockedToast() {
+    const params = new URLSearchParams(window.location.search);
+    const lockedId = params.get('locked');
+    if (!lockedId) return;
+
+    window.history.replaceState({}, '', window.location.pathname);
+
+    const chNum = Number(lockedId.replace('ch', ''));
+    const prevChNum = chNum - 1;
+
+    const msg = lang === 'ca'
+      ? `🔒 Has de completar el Capítol ${prevChNum} per accedir al Capítol ${chNum}.`
+      : `🔒 Debes completar el Capítulo ${prevChNum} para acceder al Capítulo ${chNum}.`;
+
+    if ((window as any).showToast) {
+      (window as any).showToast(msg, 'warning');
+    }
+  })();
+</script>

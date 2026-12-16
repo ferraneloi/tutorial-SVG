@@ -1,0 +1,240 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CHAPTERS } from '../data/chapters';
+---
+
+<BaseLayout title="Aprèn SVG" activePage="home">
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-badge">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+      <span>Made with Astro and ❤️ by <strong>Ferran Eloi</strong> · Institut Caparrella</span>
+    </div>
+
+    <h1 class="hero-title" id="hero-title">
+      Aprèn SVG
+    </h1>
+    <p class="hero-subtitle" id="hero-subtitle">
+      Dibuixa formes, domina corbes de Bézier i crea il·lustracions vectorials escrivint codi directament al navegador.
+    </p>
+
+    <div class="hero-actions">
+      <a href="/chapters" class="btn btn-primary btn-xl" id="btn-start">
+        Començar el curs
+      </a>
+      <a href="/playground" class="btn btn-secondary btn-xl" id="btn-playground">
+        Espai lliure
+      </a>
+    </div>
+
+    <!-- LIVE DEMO SPLIT -->
+    <div class="demo-split">
+      <div class="demo-pane">
+        <div class="demo-label">Codi SVG</div>
+        <!-- CodeMirror read-only syntax-highlighted demo -->
+        <div id="demo-cm-host" style="font-size:0.82rem;"></div>
+      </div>
+      <div class="demo-pane">
+        <div class="demo-label">Resultat Vectorial en Temps Real</div>
+        <div class="demo-preview">
+          <svg width="240" height="160" viewBox="0 0 240 160">
+            <rect x="10" y="10" width="220" height="140" rx="14" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
+            <circle cx="80" cy="80" r="35" fill="#f59e0b" />
+            <polygon points="120,150 170,60 220,150" fill="#06b6d4" opacity="0.85" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-features">
+      <div class="hero-feature"><span class="hero-feature-dot"></span><span id="feat-ch">12 capítols progressius</span></div>
+      <div class="hero-feature"><span class="hero-feature-dot"></span><span id="feat-ex">47 exercicis i reptes</span></div>
+      <div class="hero-feature"><span class="hero-feature-dot"></span><span id="feat-eval">Avaluació semàntica en viu</span></div>
+      <div class="hero-feature"><span class="hero-feature-dot"></span><span id="feat-coord">Graella de coordenades</span></div>
+    </div>
+  </div>
+
+  <!-- CONTINUE CARD (if progress exists) -->
+  <div class="page-content" style="padding-top:1.5rem;">
+    <div id="continue-card" class="card" style="display:none;margin-bottom:2.5rem;background:linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.12));border-color:var(--accent);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+        <div>
+          <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-hover);font-weight:700;margin-bottom:0.25rem;" id="cont-label">Continua on ho vas deixar</div>
+          <div style="font-weight:800;font-size:1.2rem;" id="cont-chapter">Capítol 1</div>
+          <div style="font-size:0.88rem;color:var(--text-secondary);" id="cont-ex">Exercici 1</div>
+        </div>
+        <a href="/chapters" class="btn btn-primary" id="cont-btn">Continuar curs →</a>
+      </div>
+    </div>
+
+    <!-- COURSE SYLLABUS OVERVIEW -->
+    <div style="margin-top:1rem;">
+      <h2 class="section-title" id="syllabus-title">Contingut del curs</h2>
+      <p class="section-subtitle" id="syllabus-sub">Aprèn pas a pas des dels conceptes geomètrics bàsics fins a composicions animades.</p>
+    </div>
+
+    <div class="chapters-grid">
+      {CHAPTERS.map((chapter) => (
+        <a href={`/chapter/${chapter.id}`} class="chapter-card" style={`--chapter-color: ${chapter.color}`} data-chapter-id={chapter.id}>
+          <span class="chapter-icon">{chapter.icon}</span>
+          <div class="chapter-number" data-ch-num={chapter.number}>Capítol {chapter.number}</div>
+          <h3 class="chapter-title" data-ch-title={chapter.id}>Capítol {chapter.number}</h3>
+          <p class="chapter-desc" data-ch-desc={chapter.id}></p>
+          <div class="chapter-footer">
+            <span class="chapter-exercises" data-ch-count={chapter.exerciseCount}>{chapter.exerciseCount} exercicis</span>
+            <span class="chapter-status" data-chapter-status={chapter.id}>{chapter.unlockedByDefault ? '→ Disponible' : '🔒'}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<!-- CodeMirror read-only demo: inline ESM, bypasses Vite -->
+<script type="module" is:inline>
+  (async () => {
+    const host = document.getElementById('demo-cm-host');
+    if (!host) return;
+
+    const SVG_DEMO = `<svg width="240" height="160" viewBox="0 0 240 160">
+  <!-- Fons amb cantonades suaus -->
+  <rect x="10" y="10" width="220" height="140" rx="14"
+        fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
+  <!-- Cercle solar brillant -->
+  <circle cx="80" cy="80" r="35" fill="#f59e0b" />
+  <!-- Triangle de muntanya -->
+  <polygon points="120,150 170,60 220,150"
+           fill="#06b6d4" opacity="0.85" />
+</svg>`;
+
+    try {
+      const B = 'https://esm.sh';
+      const { EditorView, lineNumbers } = await import(B + '/@codemirror/view@6');
+      const { EditorState }             = await import(B + '/@codemirror/state@6');
+      const { xml }                     = await import(B + '/@codemirror/lang-xml@6');
+      const { syntaxHighlighting, defaultHighlightStyle } = await import(B + '/@codemirror/language@6');
+
+      const theme = EditorView.theme({
+        '&': { background: 'var(--bg-editor)', color: 'var(--text-code)', borderRadius: '0 0 var(--radius-md) var(--radius-md)' },
+        '.cm-scroller': {
+          fontFamily: "'JetBrains Mono', monospace",
+          fontVariantLigatures: 'none',
+          fontFeatureSettings: '"liga" 0, "calt" 0',
+          fontSize: '0.82rem',
+          lineHeight: '1.65',
+          overflow: 'auto',
+        },
+        '.cm-content':  { padding: '0.6rem 0', minHeight: '0' },
+        '.cm-line':     { padding: '0 0.9rem' },
+        '.cm-focused':  { outline: 'none' },
+        '.cm-cursor':   { display: 'none' },
+        '.cm-gutters': {
+          background: 'rgba(0,0,0,0.25)',
+          borderRight: '1px solid var(--border)',
+          color: 'var(--text-muted)',
+          fontSize: '0.75rem',
+          userSelect: 'none',
+        },
+        '.cm-lineNumbers .cm-gutterElement': { padding: '0 0.45rem 0 0.35rem', textAlign: 'right', minWidth: '2rem' },
+        '.cm-activeLineGutter': { background: 'transparent' },
+        '.cm-activeLine':       { background: 'transparent' },
+      });
+
+      new EditorView({
+        state: EditorState.create({
+          doc: SVG_DEMO,
+          extensions: [
+            lineNumbers(),
+            syntaxHighlighting(defaultHighlightStyle),
+            xml(),
+            theme,
+            EditorState.readOnly.of(true),
+            EditorView.editable.of(false),
+          ],
+        }),
+        parent: host,
+      });
+
+    } catch (err) {
+      console.warn('[CM Demo] CDN unavailable, using pre/code fallback.', err);
+      // Elegant fallback with line numbers generated manually
+      const lines = SVG_DEMO.split('\n');
+      const escaped = lines.map((l) =>
+        l.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+      );
+      const numbered = escaped.map((l, i) =>
+        `<span style="display:inline-block;min-width:1.8rem;color:var(--text-muted);font-size:0.75rem;text-align:right;margin-right:0.75rem;user-select:none;">${i+1}</span>${l}`
+      ).join('\n');
+      host.innerHTML = `<pre style="margin:0;padding:0.85rem 0.6rem;background:var(--bg-editor);font-family:'JetBrains Mono',monospace;font-size:0.82rem;line-height:1.65;overflow:auto;border-radius:0 0 var(--radius-md) var(--radius-md);">${numbered}</pre>`;
+    }
+  })();
+</script>
+
+<script>
+  import { getProgress, isChapterAccessible } from '../utils/progress';
+  import { getLang, getTranslations } from '../utils/i18n';
+  import { CHAPTERS } from '../data/chapters';
+
+  const lang = getLang();
+  const tx = getTranslations(lang);
+  const progress = getProgress();
+
+  // Apply bilingual texts
+  const el = (id: string) => document.getElementById(id);
+  if (el('hero-title')) {
+    el('hero-title')!.textContent = lang === 'ca' ? 'Aprèn SVG' : 'Aprende SVG';
+  }
+  if (el('hero-subtitle')) el('hero-subtitle')!.textContent = tx.home.subtitle;
+  if (el('btn-start')) el('btn-start')!.textContent = tx.home.start;
+  if (el('btn-playground')) el('btn-playground')!.textContent = tx.nav.playground;
+  if (el('syllabus-title')) el('syllabus-title')!.textContent = lang === 'ca' ? 'Contingut del curs' : 'Contenido del curso';
+  if (el('syllabus-sub')) el('syllabus-sub')!.textContent = lang === 'ca'
+    ? "Aprèn pas a pas des dels conceptes geomètrics bàsics fins a composicions animades."
+    : "Aprende paso a paso desde conceptos geométricos básicos hasta composiciones animadas.";
+
+  // Populate chapter titles & descriptions
+  CHAPTERS.forEach((ch) => {
+    const chData = (tx.chapters_data as any)[ch.id];
+    if (chData) {
+      const titleEl = document.querySelector(`[data-ch-title="${ch.id}"]`);
+      const descEl = document.querySelector(`[data-ch-desc="${ch.id}"]`);
+      if (titleEl) titleEl.textContent = chData.title;
+      if (descEl) descEl.textContent = chData.description;
+    }
+  });
+
+  // Chapter labels and real lock state
+  document.querySelectorAll<HTMLElement>('[data-ch-num]').forEach((e) => {
+    e.textContent = `${lang === 'ca' ? 'Capítol' : 'Capítulo'} ${e.dataset.chNum}`;
+  });
+  document.querySelectorAll<HTMLElement>('[data-ch-count]').forEach((e) => {
+    e.textContent = `${e.dataset.chCount} ${lang === 'ca' ? 'exercicis' : 'ejercicios'}`;
+  });
+  CHAPTERS.forEach((ch) => {
+    const card = document.querySelector(`[data-chapter-id="${ch.id}"]`);
+    const status = document.querySelector(`[data-chapter-status="${ch.id}"]`);
+    if (progress.chapters[ch.id]?.completed) {
+      card?.classList.add('completed');
+      if (status) status.textContent = lang === 'ca' ? '✓ Completat' : '✓ Completado';
+    } else if (isChapterAccessible(ch.id)) {
+      if (status) status.textContent = '→ Disponible';
+    } else {
+      card?.classList.add('locked');
+      if (status) status.textContent = '🔒';
+    }
+  });
+
+  // Continue Card logic
+  if (progress.lastPosition && progress.lastPosition.chapterId) {
+    const contCard = el('continue-card');
+    const contCh = el('cont-chapter');
+    const contBtn = el('cont-btn');
+    const chInfo = CHAPTERS.find(c => c.id === progress.lastPosition?.chapterId);
+
+    if (contCard && chInfo) {
+      contCard.style.display = 'block';
+      if (contCh) contCh.textContent = `${lang === 'ca' ? 'Capítol' : 'Capítulo'} ${chInfo.number}`;
+      if (contBtn) contBtn.setAttribute('href', `/exercise/${progress.lastPosition.exerciseId}`);
+    }
+  }
+</script>

@@ -1,0 +1,206 @@
+{
+  "nav": {
+    "home": "Inici",
+    "chapters": "Capítols",
+    "playground": "Espai lliure",
+    "reference": "Referència",
+    "stats": "Estadístiques"
+  },
+  "home": {
+    "title": "Aprèn SVG",
+    "subtitle": "Aprèn a dibuixar gràfics vectorials escalables escrivint codi SVG interactiu.",
+    "start": "Començar el curs",
+    "features": {
+      "chapters": "12 capítols",
+      "exercises": "47 exercicis",
+      "challenges": "Reptes visuals",
+      "editor": "Editor SVG en temps real",
+      "preview": "Graella de coordenades"
+    },
+    "demo": {
+      "title": "Com funciona",
+      "write": "Escrius SVG",
+      "see": "Veus el resultat vectorial"
+    },
+    "continue": "Continuar on ho vas deixar",
+    "chapter": "Capítol"
+  },
+  "chapters": {
+    "title": "Capítols del curs",
+    "locked": "Bloquejat",
+    "completed": "Completat",
+    "current": "En curs",
+    "available": "Disponible",
+    "exercises": "exercicis",
+    "start": "Començar",
+    "continue": "Continuar",
+    "review": "Repassar",
+    "teacher_badge": "Mode professor: tots els capítols disponibles"
+  },
+  "exercise": {
+    "check": "Comprovar",
+    "hint": "Pista",
+    "hint_num": "Pista",
+    "solution": "Veure solució",
+    "reset": "Reiniciar",
+    "clear": "Netejar",
+    "next": "Següent exercici",
+    "prev": "Exercici anterior",
+    "back": "Tornar al capítol",
+    "correct": "Correcte! Molt bona feina!",
+    "almost": "Gairebé ho tens! Revisa aquests detalls:",
+    "incorrect": "Incorrecte. Comprova els requisits:",
+    "points": "punts",
+    "hint_warning": "Si uses una pista, guanyaràs menys punts.",
+    "solution_warning": "Si veus la solució, obtindràs 0 punts.",
+    "no_more_hints": "No hi ha més pistes disponibles.",
+    "solution_title": "Solució oficial",
+    "expected_preview": "Resultat esperat",
+    "your_preview": "La teva previsualització",
+    "missing": "Elements pendents de complir:",
+    "difficulty": {
+      "easy": "Fàcil",
+      "medium": "Mitjà",
+      "hard": "Difícil",
+      "challenge": "Repte"
+    },
+    "types": {
+      "write": "Escriu SVG",
+      "visual_to_svg": "Reprodueix el dibuix",
+      "svg_to_visual": "Interpretació",
+      "fix_errors": "Corregeix errors",
+      "complete": "Completa el codi",
+      "challenge": "Repte avançat"
+    }
+  },
+  "playground": {
+    "title": "Espai lliure (Sandbox SVG)",
+    "subtitle": "Experimenta amb formes, colors i camins SVG lliurement amb graella interactiva.",
+    "editor": "Editor de codi SVG",
+    "preview": "Llenç de dibuix vectorial",
+    "grid_toggle": "Graella",
+    "bg_toggle": "Fons",
+    "zoom_in": "+ Zoom",
+    "zoom_out": "- Zoom",
+    "reset_view": "Centrar",
+    "download_svg": "Descarregar .SVG",
+    "download_png": "Exportar .PNG",
+    "copy": "Copiar codi",
+    "copied": "Copiats al porta-retalls!",
+    "clear": "Netejar",
+    "templates": {
+      "label": "Plantilles d'exemple",
+      "empty": "Llenç buit",
+      "shapes": "Formes bàsiques",
+      "rocket": "Coet espacial",
+      "sunset": "Paisatge amb degradat",
+      "badge": "Insignia geomètrica",
+      "animated": "Animació orbital"
+    }
+  },
+  "reference": {
+    "title": "Guia de referència ràpida SVG",
+    "subtitle": "Tots els elements, atributs i comandes de camins més utilitzats.",
+    "search_placeholder": "Cerca etiquetes o atributs (ex: rect, path, fill, viewBox)...",
+    "th_element": "Element / Concepte",
+    "th_syntax": "Sintaxi & Atributs",
+    "th_result": "Previsualització"
+  },
+  "stats": {
+    "title": "El teu progrés d'aprenentatge",
+    "subtitle": "Segueix els teus èxits en disseny vectorial i obtén el teu certificat.",
+    "points": "Punts acumulats",
+    "streak": "Ratxa d’encerts",
+    "exercises": "Exercicis superats",
+    "accuracy": "Precisió global",
+    "badges_title": "Medalles i Èxits",
+    "badges_subtitle": "Completa reptes per desbloquejar totes les medalles.",
+    "certificate_title": "Certificat d'aprenentatge",
+    "certificate_desc": "Genera el teu certificat acreditatiu en completar el curs.",
+    "print_cert": "Imprimir / Guardar PDF",
+    "reset_title": "Reiniciar progrés",
+    "reset_btn": "Reiniciar dades",
+    "reset_confirm": "Segur que vols reiniciar tot el teu progrés? Aquesta acció no es pot desfer."
+  },
+  "teacher": {
+    "btn_title": "Accés per al professor",
+    "modal_title": "Mode Professor",
+    "modal_desc": "Introdueix la contrasenya de professor per desbloquejar tots els capítols i activar les solucions:",
+    "password_placeholder": "Contrasenya",
+    "activate": "Activar mode professor",
+    "deactivate": "Desactivar mode professor",
+    "wrong_pwd": "Contrasenya incorrecta.",
+    "cancel": "Cancel·lar"
+  },
+  "student": {
+    "identify": "Identifica't",
+    "modal_title": "Identificació de l'Alumne",
+    "modal_desc": "Indica el teu nom i cognoms per personalitzar el curs i el teu certificat:",
+    "name_placeholder": "Nom complet de l'alumne",
+    "save": "Guardar",
+    "cancel": "Cancel·lar",
+    "clear": "Esborrar nom"
+  },
+  "chapters_data": {
+    "ch1": {
+      "title": "Primers passos amb SVG",
+      "description": "Descobreix què són els gràfics vectorials, l'element <svg>, width, height i el viewBox.",
+      "objective": "Aprendràs la naturalesa del format vectorial, l'estructura bàsica del document i com funciona el sistema de coordenades cartesià d'SVG."
+    },
+    "ch2": {
+      "title": "Rectangles i Quadrats (<rect>)",
+      "description": "Domina la creació de quadrats, rectangles i cantonades arrodonides amb rx i ry.",
+      "objective": "Aprendràs a posicionar i dimensionar rectangles, aplicar colors de fons i utilitzar arrodoniments suaus per crear targetes i interfícies."
+    },
+    "ch3": {
+      "title": "Cercles i El·lipses (<circle>, <ellipse>)",
+      "description": "Dibuixa formes circulars i ovals definint centres i radis en l'espai 2D.",
+      "objective": "Aprendràs les coordenades de centre cx, cy i els radis r, rx i ry, així com la jerarquia de superposició visual d'elements."
+    },
+    "ch4": {
+      "title": "Línies i Polilínies (<line>, <polyline>)",
+      "description": "Connecta coordenades amb segments rectes i seqüències contínues de vèrtexs.",
+      "objective": "Aprendràs a traçar segments entre punts i a construir línies en ziga-zaga o traçats oberts mitjançant llistes de coordenades."
+    },
+    "ch5": {
+      "title": "Polígons (<polygon>)",
+      "description": "Construeix figures tancades automàtiques com triangles, diamants, hexàgons i estrelles.",
+      "objective": "Aprendràs la diferència entre polyline i polygon, i com dibuixar figures geomètriques tancades complexes."
+    },
+    "ch6": {
+      "title": "Fons i Vores (Fill & Stroke)",
+      "description": "Personalitza el gruix de traç, extrems de línia, patrons discontinus i opacitats.",
+      "objective": "Dominaràs stroke-width, stroke-linecap, stroke-linejoin, stroke-dasharray i fill-opacity per a estils vectorials precisos."
+    },
+    "ch7": {
+      "title": "Text vectorial (<text>, <tspan>)",
+      "description": "Escriu tipografia escalable integrada al dibuix, alineació i estils multilínia.",
+      "objective": "Aprendràs a usar l'element text, alinear amb text-anchor (start, middle, end) i fragmentar estils amb tspan."
+    },
+    "ch8": {
+      "title": "Camins bàsics (<path>: M, L, H, V, Z)",
+      "description": "L'element més poderós de SVG: comandes de moviment, línies i tancament de camí.",
+      "objective": "Aprendràs la sintaxi del mini-llenguatge de l'atribut d: comandes absolutes vs relatives, desplaçament i traçat rectilini."
+    },
+    "ch9": {
+      "title": "Corbes de Bézier i Arcs (<path>: C, Q, A)",
+      "description": "Dibuixa siluetes suaus, icones orgàniques i cercles parcials amb corbes matemàtiques.",
+      "objective": "Aprendràs a controlar corbes quadràtiques (Q), cúbiques (C) i arcs el·líptics (A) per modelar formes complexes com cors o onades."
+    },
+    "ch10": {
+      "title": "Agrupament i Reutilització (<g>, <defs>, <use>)",
+      "description": "Organitza components modulars, hereta estils i clona elements amb <use>.",
+      "objective": "Aprendràs a crear estructures netes i eficients, definint símbols a <defs> i aplicant transformacions (rotate, scale, translate) en grup."
+    },
+    "ch11": {
+      "title": "Degradats i Màscares (<linearGradient>, <clipPath>)",
+      "description": "Crea transicions de color suaus i retalla contingut amb siluetes geomètriques.",
+      "objective": "Aprendràs a definir gradients lineals i radials amb <stop>, i a utilitzar <clipPath> per crear màscares vectorials nítides."
+    },
+    "ch12": {
+      "title": "Projecte Final i Animacions (<animate>)",
+      "description": "Dona vida a les teves il·lustracions amb animacions natives SMIL i crea el teu coet espacial.",
+      "objective": "Integraràs tots els conceptes apresos durant el curs per crear un projecte vectorial complet i animat."
+    }
+  }
+}

@@ -1,0 +1,634 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ALL_EXERCISES, getExercise, getNextExercise, getPrevExercise } from '../../data/exercises';
+import { getChapter } from '../../data/chapters';
+
+export function getStaticPaths() {
+  return ALL_EXERCISES.map((ex) => ({ params: { id: ex.id } }));
+}
+
+const { id } = Astro.params;
+const exercise = getExercise(id!);
+if (!exercise) return Astro.redirect('/chapters');
+
+const chapter = getChapter(exercise.chapterId);
+const prevEx = getPrevExercise(id!);
+const nextEx = getNextExercise(id!);
+---
+
+<BaseLayout title={`${exercise.title_ca} - Capítol ${chapter?.number}`} activePage="chapters">
+  <div class="page-content" id="exercise-page-content" style="max-width:1450px;padding:1.25rem 2rem;">
+    <!-- Exercise Header Navigation -->
+    <div class="exercise-header">
+      <div>
+        <div class="exercise-meta">
+          <a href={`/chapter/${chapter?.id}`} class="btn btn-ghost btn-sm" id="btn-back-ch">
+            ← Tornar al capítol
+          </a>
+          <span style="color:var(--text-muted);">|</span>
+          <span style="font-size:0.85rem;font-weight:700;color:var(--text-secondary);" id="ex-ch-indicator">
+            Capítol {chapter?.number}
+          </span>
+          <span style="color:var(--text-muted);">|</span>
+          <span class={`badge badge-${exercise.difficulty}`}>
+            {exercise.difficulty}
+          </span>
+        </div>
+        <h1 class="exercise-title" id="ex-title">
+          {exercise.title_ca}
+        </h1>
+      </div>
+
+      <div class="exercise-nav">
+        {prevEx && (
+          <a href={`/exercise/${prevEx.id}`} class="btn btn-secondary btn-sm" id="nav-prev">
+            ← Anterior
+          </a>
+        )}
+        <div class="points-counter">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;color:var(--amber);"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+          <span id="score-display">{exercise.points}</span>
+          <span style="margin-left:4px;" id="pts-label">punts</span>
+        </div>
+        {nextEx && (
+          <a href={`/exercise/${nextEx.id}`} class="btn btn-secondary btn-sm" id="nav-next">
+            Següent →
+          </a>
+        )}
+      </div>
+    </div>
+
+    <!-- Instructions Box -->
+    <div class="exercise-instruction" id="ex-instruction">
+      {exercise.instruction_ca}
+    </div>
+
+    <!-- Action Toolbar (for code-based exercises) -->
+    {exercise.type !== 'svg_to_visual' && (
+      <div class="check-bar">
+        <button class="btn btn-primary btn-lg" id="btn-check">
+          <span id="lbl-check">Comprovar</span>
+        </button>
+        <button class="btn btn-secondary" id="btn-hint">
+          <span id="lbl-hint">Pista</span> (<span id="hints-count">0</span>/{exercise.hints_ca.length})
+        </button>
+        <button class="btn btn-ghost" id="btn-solution" style="display:none;color:var(--accent-hover);">
+          <span id="lbl-solution">Veure solució</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-reset" style="margin-left:auto;">
+          <span id="lbl-reset">Reiniciar codi</span>
+        </button>
+      </div>
+    )}
+
+    <!-- Hints Box (Collapsible) -->
+    <div id="hint-panel" class="card" style="display:none;margin-bottom:1.25rem;background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.3);padding:1rem 1.25rem;">
+      <div style="font-weight:700;color:var(--amber);margin-bottom:0.6rem;display:flex;align-items:center;gap:0.4rem;">
+        💡 <span id="hint-title">Pistes d'ajuda</span>
+      </div>
+      <div id="hints-container" style="display:flex;flex-direction:column;gap:0.6rem;"></div>
+    </div>
+
+    <!-- Solution Box (For Teachers or after Solving) -->
+    <div id="solution-panel" class="card" style="display:none;margin-bottom:1.25rem;background:rgba(99,102,241,0.08);border-color:rgba(99,102,241,0.3);padding:1rem 1.25rem;">
+      <div style="font-weight:700;color:var(--accent-hover);margin-bottom:0.35rem;">
+        🎓 <span id="sol-heading">Solució</span>
+      </div>
+      <pre style="background:var(--bg-editor);padding:0.75rem;border-radius:var(--radius-sm);overflow-x:auto;font-size:0.85rem;"><code id="solution-code"></code></pre>
+    </div>
+
+    <!-- Multiple Choice Mode for svg_to_visual -->
+    {exercise.type === 'svg_to_visual' ? (
+      <div style="margin-top:1.5rem;">
+        <div style="display:grid;grid-template-columns:1fr;gap:0.85rem;max-width:800px;">
+          {exercise.options?.map((opt) => (
+            <button
+              class="card mc-option-btn"
+              data-opt-id={opt.id}
+              style="padding:1.25rem 1.5rem;text-align:left;display:flex;align-items:center;gap:1rem;font-size:0.98rem;font-weight:600;cursor:pointer;transition:all var(--transition-fast);"
+            >
+              <span class="mc-radio-circle" style="width:22px;height:22px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <span class="mc-radio-dot" style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:none;"></span>
+              </span>
+              <span data-opt-label={opt.id}>{opt.label_ca}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <!-- Standard Code / Visual Dual-Pane Workspace -->
+      <div class="workspace-grid">
+        <!-- Editor Pane -->
+        <div class="editor-pane">
+          <div class="pane-header">
+            <span id="lbl-editor-title">Editor de Codi SVG</span>
+            <div style="display:flex;gap:0.4rem;">
+              <button class="btn btn-ghost btn-sm" id="btn-copy-code" title="Copiar codi">
+                Copiar
+              </button>
+            </div>
+          </div>
+          <!-- CodeMirror 6 editor host (replaces plain textarea) -->
+          <div id="cm-editor-host" class="cm-editor-host"></div>
+          <!-- Hidden textarea kept for compatibility with evaluator -->
+          <textarea
+            id="svg-editor"
+            class="editor-textarea"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            style="display:none;"
+          >{exercise.starterCode || '<svg width="200" height="200" viewBox="0 0 200 200">\n  \n</svg>'}</textarea>
+        </div>
+
+        <!-- Preview Pane -->
+        <div class="preview-pane">
+          <div class="pane-header">
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <span id="lbl-preview-title">Previsualització Vectorial</span>
+              {exercise.expectedSvg && (
+                <div style="display:inline-flex;border-radius:var(--radius-xs);overflow:hidden;border:1px solid var(--border);">
+                  <button id="tab-your-view" class="btn btn-primary btn-sm" style="padding:0.2rem 0.6rem;font-size:0.75rem;">
+                    El teu SVG
+                  </button>
+                  <button id="tab-expected-view" class="btn btn-ghost btn-sm" style="padding:0.2rem 0.6rem;font-size:0.75rem;">
+                    Esperat
+                  </button>
+                </div>
+              )}
+            </div>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <button id="btn-toggle-grid" class="toolbar-btn" title="Activar/Desactivar Graella">
+                # Graella
+              </button>
+            </div>
+          </div>
+
+          <!-- SVG Visual Render Canvas -->
+          <div class="svg-preview-wrapper" id="svg-canvas-wrapper">
+            <div class="svg-render-container" id="svg-user-container">
+              <!-- Rendered SVG injected here -->
+            </div>
+            <div class="svg-render-container" id="svg-expected-container" style="display:none;">
+              {exercise.expectedSvg && <Fragment set:html={exercise.expectedSvg} />}
+            </div>
+            <!-- Coordinate tracker pill -->
+            <div class="coordinate-badge" id="coord-badge">X: 0, Y: 0</div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    <!-- Feedback Panel -->
+    <div class="feedback-panel" id="feedback-panel">
+      <div class="feedback-title" id="feedback-title"></div>
+      <div id="feedback-content"></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<!-- Exercise Data for Client-Side Scripts -->
+<div
+  id="exercise-context-data"
+  data-exercise={JSON.stringify(exercise)}
+  data-chapter={JSON.stringify(chapter)}
+  style="display:none;"
+></div>
+
+<!-- CodeMirror 6 loader: inline ESM, bypasses Vite bundler -->
+<script type="module" is:inline>
+  (async () => {
+    try {
+      const ESM = 'https://esm.sh';
+      const { EditorView, lineNumbers, highlightActiveLine, highlightActiveLineGutter, keymap }
+        = await import(`${ESM}/@codemirror/view@6`);
+      const { EditorState }
+        = await import(`${ESM}/@codemirror/state@6`);
+      const { xml }
+        = await import(`${ESM}/@codemirror/lang-xml@6`);
+      const { defaultKeymap, indentWithTab }
+        = await import(`${ESM}/@codemirror/commands@6`);
+      const { syntaxHighlighting, defaultHighlightStyle }
+        = await import(`${ESM}/@codemirror/language@6`);
+
+      const host = document.getElementById('cm-editor-host');
+      if (!host) return;
+
+      // Get starter code from the hidden textarea (set by Astro at build time)
+      const ta = document.getElementById('svg-editor');
+      const startCode = ta ? ta.value : '<svg width="200" height="200" viewBox="0 0 200 200">\n  \n</svg>';
+
+      const theme = EditorView.theme({
+        '&': { background: 'var(--bg-editor)', color: 'var(--text-code)', height: '100%' },
+        '.cm-scroller': { fontFamily: "'JetBrains Mono', monospace", fontSize: '0.9rem', lineHeight: '1.6', overflow: 'auto' },
+        '.cm-content': { caretColor: 'var(--accent-hover)', padding: '0.6rem 0', minHeight: '380px' },
+        '.cm-line': { padding: '0 1rem' },
+        '.cm-focused': { outline: 'none' },
+        '.cm-selectionBackground, ::selection': { background: 'rgba(99,102,241,0.3) !important' },
+        '.cm-cursor': { borderLeftColor: 'var(--accent-hover)', borderLeftWidth: '2px' },
+        '.cm-gutters': {
+          background: 'rgba(0,0,0,0.25)',
+          borderRight: '1px solid var(--border)',
+          color: 'var(--text-muted)',
+          fontSize: '0.8rem',
+          userSelect: 'none',
+        },
+        '.cm-lineNumbers .cm-gutterElement': { padding: '0 0.5rem 0 0.4rem', textAlign: 'right', minWidth: '2.2rem' },
+        '.cm-activeLineGutter': { background: 'rgba(99,102,241,0.13)', color: 'var(--accent-hover)' },
+        '.cm-activeLine': { background: 'rgba(99,102,241,0.07)' },
+      });
+
+      const updateListener = EditorView.updateListener.of((update) => {
+        if (update.docChanged) {
+          const code = update.state.doc.toString();
+          const hidden = document.getElementById('svg-editor');
+          if (hidden) hidden.value = code;
+          // Signal the main script
+          document.dispatchEvent(new CustomEvent('cm-update', { detail: { code } }));
+        }
+      });
+
+      const view = new EditorView({
+        state: EditorState.create({
+          doc: startCode,
+          extensions: [
+            lineNumbers(),
+            highlightActiveLine(),
+            highlightActiveLineGutter(),
+            syntaxHighlighting(defaultHighlightStyle),
+            xml(),
+            keymap.of([...defaultKeymap, indentWithTab]),
+            theme,
+            updateListener,
+          ],
+        }),
+        parent: host,
+      });
+
+      window.__cmView = view;
+
+      // Trigger initial preview
+      document.dispatchEvent(new CustomEvent('cm-update', { detail: { code: startCode } }));
+
+    } catch (err) {
+      console.warn('[CodeMirror] CDN load failed, falling back to textarea.', err);
+      const host = document.getElementById('cm-editor-host');
+      if (host) host.style.display = 'none';
+      const ta = document.getElementById('svg-editor');
+      if (ta) {
+        ta.style.removeProperty('display');
+        ta.addEventListener('input', () => {
+          document.dispatchEvent(new CustomEvent('cm-update', { detail: { code: ta.value } }));
+        });
+        document.dispatchEvent(new CustomEvent('cm-update', { detail: { code: ta.value } }));
+      }
+    }
+  })();
+</script>
+
+<script>
+  import { isChapterAccessible, completeExercise, recordAttempt, getExerciseProgress, isTeacherMode } from '../../utils/progress';
+  import { getLang, getTranslations } from '../../utils/i18n';
+  import { evaluateSvg } from '../../utils/evaluator';
+
+  // ─── CodeMirror helpers (cmView is set by the inline CDN script) ───
+  function getCmCode(): string {
+    const view = (window as any).__cmView;
+    if (view) return view.state.doc.toString();
+    const ta = document.getElementById('svg-editor') as HTMLTextAreaElement | null;
+    return ta?.value ?? '';
+  }
+
+  function setCmCode(code: string) {
+    const view = (window as any).__cmView;
+    if (view) {
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } });
+    } else {
+      const ta = document.getElementById('svg-editor') as HTMLTextAreaElement | null;
+      if (ta) { ta.value = code; updatePreviewFromCode(code); }
+    }
+  }
+  // ────────────────────────────────────────────────────────────────
+
+  const dataEl = document.getElementById('exercise-context-data');
+  const exerciseData = JSON.parse(dataEl?.dataset.exercise || '{}');
+  const chapterData = JSON.parse(dataEl?.dataset.chapter || '{}');
+
+  // Chapter Access Guard
+  (function checkAccess() {
+    try {
+      if (!isChapterAccessible(chapterData.id)) {
+        const content = document.getElementById('exercise-page-content');
+        if (content) content.style.display = 'none';
+        window.location.replace('/chapters?locked=' + encodeURIComponent(chapterData.id));
+      }
+    } catch {
+      // allow
+    }
+  })();
+
+  const lang = getLang();
+  const tx = getTranslations(lang);
+  {
+    const navPrev = document.getElementById('nav-prev');
+    if (navPrev) navPrev.textContent = lang === 'ca' ? '← Anterior' : '← Anterior';
+    const navNext = document.getElementById('nav-next');
+    if (navNext) navNext.textContent = lang === 'ca' ? 'Següent →' : 'Siguiente →';
+    const gridBtn = document.getElementById('btn-toggle-grid');
+    if (gridBtn && lang === 'es') { gridBtn.textContent = '# Cuadrícula'; gridBtn.title = 'Activar/Desactivar cuadrícula'; }
+  }
+  const el = (id: string) => document.getElementById(id);
+
+  // Apply bilingual texts
+  if (el('btn-back-ch')) el('btn-back-ch')!.textContent = '← ' + (lang === 'ca' ? 'Tornar al capítol' : 'Volver al capítulo');
+  if (el('ex-ch-indicator')) el('ex-ch-indicator')!.textContent = `${lang === 'ca' ? 'Capítol' : 'Capítulo'} ${chapterData.number}`;
+  if (el('ex-title')) el('ex-title')!.textContent = lang === 'ca' ? exerciseData.title_ca : exerciseData.title_es;
+  if (el('ex-instruction')) el('ex-instruction')!.textContent = lang === 'ca' ? exerciseData.instruction_ca : exerciseData.instruction_es;
+  if (el('lbl-check')) el('lbl-check')!.textContent = tx.exercise.check;
+  if (el('lbl-hint')) el('lbl-hint')!.textContent = tx.exercise.hint;
+  if (el('lbl-solution')) el('lbl-solution')!.textContent = tx.exercise.solution;
+  if (el('lbl-reset')) el('lbl-reset')!.textContent = tx.exercise.reset;
+  if (el('pts-label')) el('pts-label')!.textContent = tx.exercise.points;
+  if (el('lbl-editor-title')) el('lbl-editor-title')!.textContent = lang === 'ca' ? 'Editor de Codi SVG' : 'Editor de Código SVG';
+  if (el('lbl-preview-title')) el('lbl-preview-title')!.textContent = lang === 'ca' ? 'Previsualització Vectorial' : 'Previsualización Vectorial';
+  if (el('sol-heading')) el('sol-heading')!.textContent = tx.exercise.solution_title;
+
+  // Legacy textarea ref (kept hidden, used as sync target)
+  const editor = document.getElementById('svg-editor') as HTMLTextAreaElement | null;
+  const userContainer = document.getElementById('svg-user-container');
+  const expectedContainer = document.getElementById('svg-expected-container');
+  const canvasWrapper = document.getElementById('svg-canvas-wrapper');
+  const coordBadge = document.getElementById('coord-badge');
+
+  let hintsUsed = 0;
+  let solutionViewed = false;
+  let isCompleted = false;
+
+  // Existing user progress
+  const initialProg = getExerciseProgress(chapterData.id, exerciseData.id);
+  if (initialProg.completed) {
+    isCompleted = true;
+    const btnNext = document.getElementById('nav-next');
+    if (btnNext) btnNext.classList.add('btn-primary');
+  }
+
+  // ─── HTML escape helper (prevents SVG tags in hints from being parsed as HTML) ───
+  function escapeHtml(str: string): string {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // Update SVG Live Preview
+  function updatePreviewFromCode(code: string) {
+    if (!userContainer) return;
+    userContainer.innerHTML = code;
+    attachCoordinateTracking();
+  }
+
+  // Kept for legacy callers (reset, solution view, etc.)
+  function updatePreview() {
+    updatePreviewFromCode(getCmCode());
+  }
+
+  // Listen for code changes emitted by the CodeMirror inline script
+  document.addEventListener('cm-update', (e: Event) => {
+    const code = (e as CustomEvent<{ code: string }>).detail.code;
+    updatePreviewFromCode(code);
+  });
+
+  // Coordinate Tracker on Hover
+  function attachCoordinateTracking() {
+    const svgEl = userContainer?.querySelector('svg');
+    if (!svgEl || !canvasWrapper) return;
+
+    svgEl.addEventListener('mousemove', (e) => {
+      const rect = svgEl.getBoundingClientRect();
+      const viewBox = svgEl.viewBox?.baseVal;
+      let x = e.clientX - rect.left;
+      let y = e.clientY - rect.top;
+
+      if (viewBox && viewBox.width > 0 && viewBox.height > 0) {
+        x = Math.round((x / rect.width) * viewBox.width + viewBox.x);
+        y = Math.round((y / rect.height) * viewBox.height + viewBox.y);
+      } else {
+        x = Math.round(x);
+        y = Math.round(y);
+      }
+
+      if (coordBadge) coordBadge.textContent = `X: ${x}, Y: ${y}`;
+    });
+  }
+
+  // Grid Toggle
+  let gridActive = false;
+  const btnToggleGrid = document.getElementById('btn-toggle-grid');
+  btnToggleGrid?.addEventListener('click', () => {
+    gridActive = !gridActive;
+    canvasWrapper?.classList.toggle('checkered', gridActive);
+    if (btnToggleGrid) {
+      btnToggleGrid.style.background = gridActive ? 'var(--accent)' : 'var(--bg-card)';
+      btnToggleGrid.style.color = gridActive ? '#ffffff' : 'inherit';
+    }
+  });
+
+  // Dual View Tab (Expected vs User View)
+  const tabYour = document.getElementById('tab-your-view');
+  const tabExpected = document.getElementById('tab-expected-view');
+
+  tabYour?.addEventListener('click', () => {
+    if (userContainer) userContainer.style.display = 'flex';
+    if (expectedContainer) expectedContainer.style.display = 'none';
+    tabYour.className = 'btn btn-primary btn-sm';
+    if (tabExpected) tabExpected.className = 'btn btn-ghost btn-sm';
+  });
+
+  tabExpected?.addEventListener('click', () => {
+    if (userContainer) userContainer.style.display = 'none';
+    if (expectedContainer) expectedContainer.style.display = 'flex';
+    tabExpected.className = 'btn btn-primary btn-sm';
+    if (tabYour) tabYour.className = 'btn btn-ghost btn-sm';
+  });
+
+  // Score Calculation with Hint Penalty
+  function calculateCurrentScore(): number {
+    let score = exerciseData.points || 100;
+    if (solutionViewed) return 0;
+    if (hintsUsed > 0) {
+      score = Math.max(20, score - hintsUsed * 25);
+    }
+    return score;
+  }
+
+  function updateScoreDisplay() {
+    const scoreEl = document.getElementById('score-display');
+    if (scoreEl) scoreEl.textContent = calculateCurrentScore().toString();
+  }
+
+  // Hints Logic
+  const btnHint = document.getElementById('btn-hint');
+  const hintPanel = document.getElementById('hint-panel');
+  const hintsCountEl = document.getElementById('hints-count');
+  const hintsList = lang === 'ca' ? exerciseData.hints_ca : exerciseData.hints_es;
+
+  if (el('hint-title')) el('hint-title')!.textContent = lang === 'ca' ? "Pistes d'ajuda" : 'Pistas de ayuda';
+
+  function renderHints() {
+    const hintsContainer = document.getElementById('hints-container');
+    if (!hintsContainer) return;
+    const curLang = getLang();
+    const lblHint = curLang === 'ca' ? 'Pista' : 'Pista';
+
+    let html = '';
+    for (let i = 0; i < hintsUsed; i++) {
+      // escapeHtml prevents SVG/HTML tags inside hints from being parsed
+      html += `
+        <div style="background:rgba(245,158,11,0.06);border-left:3px solid var(--amber);padding:0.5rem 0.85rem;border-radius:0 6px 6px 0;">
+          <div style="font-weight:700;font-size:0.8rem;color:var(--amber);margin-bottom:0.15rem;">
+            ${lblHint} ${i + 1}:
+          </div>
+          <div style="color:var(--text-primary);font-size:0.92rem;line-height:1.5;font-family:'JetBrains Mono',monospace;font-size:0.88rem;">
+            ${escapeHtml(hintsList[i])}
+          </div>
+        </div>
+      `;
+    }
+    hintsContainer.innerHTML = html;
+  }
+
+  btnHint?.addEventListener('click', () => {
+    if (!hintsList || hintsList.length === 0) return;
+    if (hintsUsed < hintsList.length) {
+      hintsUsed++;
+      renderHints();
+      if (hintsCountEl) hintsCountEl.textContent = hintsUsed.toString();
+      if (hintPanel) hintPanel.style.display = 'block';
+      updateScoreDisplay();
+      (window as any).showToast(tx.exercise.hint_warning, 'warning');
+    } else {
+      (window as any).showToast(tx.exercise.no_more_hints, 'info');
+    }
+  });
+
+  // Teacher Mode / Solution View
+  const btnSolution = document.getElementById('btn-solution');
+  const solutionPanel = document.getElementById('solution-panel');
+  const solutionCode = document.getElementById('solution-code');
+
+  function updateTeacherUI() {
+    const teacher = isTeacherMode();
+    if (btnSolution) {
+      btnSolution.style.display = (teacher || isCompleted) ? 'inline-flex' : 'none';
+    }
+  }
+
+  updateTeacherUI();
+  window.addEventListener('teacher-mode-changed', updateTeacherUI);
+
+  btnSolution?.addEventListener('click', () => {
+    solutionViewed = true;
+    updateScoreDisplay();
+    const sol = exerciseData.solution;
+    if (solutionCode) solutionCode.textContent = sol;
+    if (solutionPanel) solutionPanel.style.display = 'block';
+    setCmCode(sol);
+  });
+
+  // Reset Button
+  document.getElementById('btn-reset')?.addEventListener('click', () => {
+    const resetCode = exerciseData.starterCode || '<svg width="200" height="200" viewBox="0 0 200 200">\n  \n</svg>';
+    setCmCode(resetCode);
+    if (hintPanel) hintPanel.style.display = 'none';
+    const hintsContainer = document.getElementById('hints-container');
+    if (hintsContainer) hintsContainer.innerHTML = '';
+    hintsUsed = 0;
+    if (hintsCountEl) hintsCountEl.textContent = '0';
+    updateScoreDisplay();
+    if (solutionPanel) solutionPanel.style.display = 'none';
+    const fp = document.getElementById('feedback-panel');
+    if (fp) fp.style.display = 'none';
+  });
+
+  // Copy Code Button
+  document.getElementById('btn-copy-code')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(getCmCode());
+    (window as any).showToast(tx.playground.copied, 'success');
+  });
+
+  // Multiple Choice Handling (for svg_to_visual)
+  document.querySelectorAll('.mc-option-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (isCompleted) return;
+      const optId = btn.getAttribute('data-opt-id');
+      const isCorrect = optId === exerciseData.correctOption;
+
+      recordAttempt(chapterData.id, exerciseData.id, isCorrect);
+
+      if (isCorrect) {
+        btn.setAttribute('style', 'border-color:var(--emerald);background:var(--correct-bg);padding:1.25rem 1.5rem;');
+        const dot = btn.querySelector('.mc-radio-dot') as HTMLElement | null;
+        if (dot) {
+          dot.style.display = 'block';
+          dot.style.background = 'var(--emerald)';
+        }
+        const finalScore = calculateCurrentScore();
+        completeExercise(chapterData.id, exerciseData.id, finalScore, hintsUsed, solutionViewed);
+        isCompleted = true;
+        showFeedback('correct', tx.exercise.correct, []);
+      } else {
+        btn.setAttribute('style', 'border-color:var(--rose);background:var(--incorrect-bg);padding:1.25rem 1.5rem;');
+        showFeedback('incorrect', tx.exercise.incorrect, [lang === 'ca' ? 'Aquesta opció no és correcta.' : 'Esta opción no es correcta.']);
+      }
+    });
+  });
+
+  // Evaluator Button (for code-based exercises)
+  document.getElementById('btn-check')?.addEventListener('click', () => {
+    const studentSvg = getCmCode();
+    const solutionOrExpected = exerciseData.expectedSvg || exerciseData.solution;
+
+    const feedback = evaluateSvg(studentSvg, solutionOrExpected, exerciseData.type, lang as 'ca' | 'es');
+    recordAttempt(chapterData.id, exerciseData.id, feedback.result === 'correct');
+
+    if (feedback.result === 'correct') {
+      const finalScore = calculateCurrentScore();
+      completeExercise(chapterData.id, exerciseData.id, finalScore, hintsUsed, solutionViewed);
+      isCompleted = true;
+      showFeedback('correct', tx.exercise.correct, []);
+    } else if (feedback.result === 'almost') {
+      showFeedback('almost', tx.exercise.almost, feedback.missingElements);
+    } else {
+      showFeedback('incorrect', tx.exercise.incorrect, feedback.missingElements);
+    }
+  });
+
+  function showFeedback(result: 'correct' | 'almost' | 'incorrect', titleText: string, missing: string[]) {
+    const fp = document.getElementById('feedback-panel');
+    const ft = document.getElementById('feedback-title');
+    const fc = document.getElementById('feedback-content');
+
+    if (!fp || !ft || !fc) return;
+
+    fp.style.display = 'block';
+    fp.className = `feedback-panel feedback-${result}`;
+    ft.textContent = titleText;
+
+    if (missing.length > 0) {
+      let html = `<div style="font-size:0.88rem;margin-top:0.4rem;font-weight:600;">${tx.exercise.missing}</div><ul class="feedback-list">`;
+      missing.forEach((item) => { html += `<li>${item}</li>`; });
+      html += '</ul>';
+      fc.innerHTML = html;
+    } else {
+      fc.innerHTML = '';
+    }
+
+    if (result === 'correct') {
+      (window as any).showToast(lang === 'ca' ? 'Exercici superat amb èxit!' : '¡Ejercicio superado con éxito!', 'success');
+      const btnNext = document.getElementById('nav-next');
+      if (btnNext) btnNext.classList.add('btn-primary');
+    }
+  }
+</script>

@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CHAPTERS, getChapter } from '../../data/chapters';
+import { getExercisesByChapter } from '../../data/exercises';
+
+export function getStaticPaths() {
+  return CHAPTERS.map((ch) => ({ params: { id: ch.id } }));
+}
+
+const { id } = Astro.params;
+const chapter = getChapter(id!);
+const exercises = getExercisesByChapter(id!);
+
+if (!chapter) {
+  return Astro.redirect('/chapters');
+}
+---
+
+<BaseLayout title={`Capítol ${chapter.number} - ${chapter.titleKey}`} activePage="chapters">
+  <div class="page-content" id="chapter-page-content">
+    <!-- Back Link -->
+    <a href="/chapters" class="btn btn-ghost btn-sm" style="margin-bottom:1.5rem;" id="back-btn">
+      ← Tots els capítols
+    </a>
+
+    <!-- Chapter Hero -->
+    <div class="card" style={`margin-bottom:1.75rem; border-top:4px solid ${chapter.color}; background: linear-gradient(135deg, var(--bg-card) 0%, ${chapter.color}11 100%);`}>
+      <div style="display:flex;align-items:center;gap:1.25rem;">
+        <div style={`width:56px;height:56px;border-radius:var(--radius-md);background:${chapter.color}25;color:${chapter.color};display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;`}>
+          {chapter.icon}
+        </div>
+        <div>
+          <div style="font-size:0.8rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;" id="ch-badge-num">
+            Capítol {chapter.number}
+          </div>
+          <h1 style="font-size:1.8rem;font-weight:800;margin:0.2rem 0 0.4rem;" id="ch-title"></h1>
+          <p style="color:var(--text-secondary);font-size:0.95rem;line-height:1.5;" id="ch-desc"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chapter Objective Box -->
+    <div class="card" style="margin-bottom:2rem;background:rgba(99,102,241,0.06);border-color:rgba(99,102,241,0.25);">
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;font-weight:700;font-size:0.95rem;color:var(--accent-hover);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+        <span id="ch-obj-title">Objectiu d'aprenentatge</span>
+      </div>
+      <p id="ch-objective" style="color:var(--text-secondary);line-height:1.6;font-size:0.92rem;"></p>
+    </div>
+
+    <!-- Exercises List -->
+    <div>
+      <h2 style="font-size:1.3rem;font-weight:700;margin-bottom:1.25rem;" id="exercises-label">Exercicis pràctics</h2>
+      <div style="display:flex;flex-direction:column;gap:0.85rem;">
+        {exercises.map((exercise) => (
+          <a
+            href={`/exercise/${exercise.id}`}
+            class="card"
+            data-ex-row={exercise.id}
+            style="padding:1.15rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;text-decoration:none;transition:all var(--transition-fast);"
+          >
+            <div style="display:flex;align-items:center;gap:1.15rem;">
+              <div style="width:36px;height:36px;border-radius:var(--radius-sm);background:var(--bg-tertiary);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.95rem;color:var(--text-primary);">
+                {exercise.number}
+              </div>
+              <div>
+                <div style="font-weight:700;font-size:1.05rem;" data-ex-title={exercise.id}>
+                  {exercise.title_ca}
+                </div>
+                <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;margin-top:0.15rem;" data-ex-type={exercise.id}>
+                  {exercise.type}
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <span class={`badge badge-${exercise.difficulty}`}>
+                {exercise.difficulty}
+              </span>
+              <span data-ex-status={exercise.id} style="font-weight:700;font-size:1.1rem;color:var(--text-muted);">
+                →
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<div
+  id="chapter-data"
+  data-chapter-id={chapter.id}
+  data-chapter-number={chapter.number}
+  style="display:none;"
+></div>
+
+<script>
+  import { isChapterAccessible, getExerciseProgress } from '../../utils/progress';
+  import { getLang, getTranslations } from '../../utils/i18n';
+  import { getExercisesByChapter } from '../../data/exercises';
+
+  const dataEl = document.getElementById('chapter-data');
+  const chapterId = dataEl?.dataset.chapterId || '';
+  const chapterNumber = Number(dataEl?.dataset.chapterNumber || 1);
+
+  // Chapter Access Guard
+  (function checkAccess() {
+    try {
+      if (!isChapterAccessible(chapterId)) {
+        const content = document.getElementById('chapter-page-content');
+        if (content) content.style.display = 'none';
+        window.location.replace('/chapters?locked=' + encodeURIComponent(chapterId));
+      }
+    } catch {
+      // Allow if error
+    }
+  })();
+
+  const lang = getLang();
+  const tx = getTranslations(lang);
+  const chData = (tx.chapters_data as any)[chapterId];
+
+  const el = (id: string) => document.getElementById(id);
+  if (el('back-btn')) el('back-btn')!.textContent = '← ' + (lang === 'ca' ? 'Tots els capítols' : 'Todos los capítulos');
+  if (el('ch-badge-num')) el('ch-badge-num')!.textContent = `${lang === 'ca' ? 'Capítol' : 'Capítulo'} ${chapterNumber}`;
+  if (el('ch-title') && chData) el('ch-title')!.textContent = chData.title;
+  if (el('ch-desc') && chData) el('ch-desc')!.textContent = chData.description;
+  if (el('ch-obj-title')) el('ch-obj-title')!.textContent = lang === 'ca' ? "Objectiu d'aprenentatge" : 'Objetivo de aprendizaje';
+  if (el('ch-objective') && chData) el('ch-objective')!.textContent = chData.objective;
+  if (el('exercises-label')) el('exercises-label')!.textContent = lang === 'ca' ? 'Exercicis pràctics' : 'Ejercicios prácticos';
+
+  const exercises = getExercisesByChapter(chapterId);
+
+  exercises.forEach((ex) => {
+    const titleEl = document.querySelector(`[data-ex-title="${ex.id}"]`);
+    const typeEl = document.querySelector(`[data-ex-type="${ex.id}"]`);
+    const statusEl = document.querySelector(`[data-ex-status="${ex.id}"]`);
+    const rowEl = document.querySelector(`[data-ex-row="${ex.id}"]`) as HTMLElement | null;
+
+    if (titleEl) titleEl.textContent = lang === 'ca' ? ex.title_ca : ex.title_es;
+    if (typeEl) {
+      const typeKey = ex.type as keyof typeof tx.exercise.types;
+      typeEl.textContent = tx.exercise.types[typeKey] || ex.type;
+    }
+
+    const prog = getExerciseProgress(chapterId, ex.id);
+    if (prog.completed) {
+      if (statusEl) {
+        statusEl.textContent = '✓';
+        statusEl.style.color = 'var(--emerald)';
+      }
+      if (rowEl) {
+        rowEl.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+        rowEl.style.background = 'rgba(16, 185, 129, 0.04)';
+      }
+    }
+  });
+</script>

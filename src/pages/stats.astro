@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Estadístiques" activePage="stats">
+  <div class="page-content" style="max-width:1200px;">
+    <div style="margin-bottom:2rem;">
+      <h1 style="font-size:2.2rem;font-weight:800;margin-bottom:0.5rem;" id="stats-title">
+        El teu progrés d'aprenentatge
+      </h1>
+      <p style="color:var(--text-secondary);font-size:1.05rem;" id="stats-sub">
+        Segueix els teus èxits en disseny vectorial, guanya medalles i obtén el teu certificat.
+      </p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid" style="margin-bottom:2.5rem;">
+      <div class="stat-card">
+        <span class="stat-value" id="val-points">0</span>
+        <span class="stat-label" id="lbl-points">Punts totals</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="val-streak">0</span>
+        <span class="stat-label" id="lbl-streak">Dies de ratxa</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="val-exercises">0</span>
+        <span class="stat-label" id="lbl-exercises">Exercicis superats</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="val-accuracy">0%</span>
+        <span class="stat-label" id="lbl-accuracy">Precisió</span>
+      </div>
+    </div>
+
+    <!-- Student Certificate Section -->
+    <div class="card" style="margin-bottom:3rem;background:linear-gradient(135deg, var(--bg-card) 0%, rgba(99,102,241,0.06) 100%);border-color:var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+        <div>
+          <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:0.25rem;" id="cert-title">
+            Certificat d'Aprofitament
+          </h2>
+          <p style="color:var(--text-secondary);font-size:0.88rem;" id="cert-sub">
+            Genera un certificat oficial personalitzat amb el teu nom i el progrés assolit.
+          </p>
+        </div>
+        <button class="btn btn-primary" id="btn-print-cert">
+          🖨️ <span id="lbl-print">Imprimir / Guardar PDF</span>
+        </button>
+      </div>
+
+      <!-- Printable Certificate Preview Box -->
+      <div id="printable-certificate" style="background:#ffffff;color:#1e1b4b;padding:2.5rem;border-radius:var(--radius-md);border:8px double #6366f1;text-align:center;box-shadow:var(--shadow-md);position:relative;overflow:hidden;">
+        <!-- Watermark SVG Logo -->
+        <svg style="position:absolute;right:-20px;bottom:-20px;opacity:0.06;width:240px;height:240px;pointer-events:none;" viewBox="0 0 100 100">
+          <polygon points="50,15 85,35 85,75 50,95 15,75 15,35" fill="#6366f1" />
+        </svg>
+
+        <div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.12em;color:#6366f1;font-weight:800;margin-bottom:0.5rem;">
+          INSTITUT CAPARRELLA • APRENENTATGE VECTORIAL
+        </div>
+        <h3 style="font-size:1.8rem;font-weight:800;color:#0f172a;margin-bottom:0.5rem;">
+          CERTIFICAT DE DOMINI SVG
+        </h3>
+        <p style="font-size:0.95rem;color:#64748b;margin-bottom:1.25rem;">
+          Aquest document acredita que l'estudiant
+        </p>
+
+        <div id="cert-student-name" style="font-size:1.9rem;font-weight:800;color:#4338ca;border-bottom:2px solid #e2e8f0;display:inline-block;padding:0.2rem 2rem;margin-bottom:1.25rem;">
+          Nom de l'Alumne
+        </div>
+
+        <p style="max-width:550px;margin:0 auto 1.5rem;font-size:0.9rem;color:#475569;line-height:1.6;" id="cert-body">
+          Ha completat satisfactòriament les unitats interactives de disseny vectorial, estils, corbes de Bézier i animacions del curs <strong>Aprèn SVG</strong>.
+        </p>
+
+        <div style="display:flex;justify-content:space-around;margin-top:2rem;font-size:0.85rem;color:#64748b;border-top:1px solid #e2e8f0;padding-top:1rem;">
+          <div>
+            <strong>Data:</strong> <span id="cert-date">--/--/----</span>
+          </div>
+          <div>
+            <strong>Instructor:</strong> Ferran Eloi
+          </div>
+          <div>
+            <strong>Puntuació:</strong> <span id="cert-points">0 punts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badges Grid -->
+    <div style="margin-bottom:2rem;">
+      <h2 style="font-size:1.5rem;font-weight:700;margin-bottom:0.5rem;" id="badges-heading">
+        Medalles i Èxits
+      </h2>
+      <p style="color:var(--text-secondary);" id="badges-sub">
+        Completa reptes per desbloquejar totes les medalles vectorials.
+      </p>
+    </div>
+
+    <div class="badges-grid" id="badges-container">
+      <!-- Injected by script -->
+    </div>
+
+    <!-- Reset Data Area -->
+    <div class="card" style="margin-top:3.5rem;border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.03);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+        <div>
+          <h3 style="font-size:1.1rem;font-weight:700;color:var(--rose);margin-bottom:0.25rem;" id="reset-h">
+            Zona de restabliment
+          </h3>
+          <p style="font-size:0.85rem;color:var(--text-secondary);" id="reset-desc">
+            Reinicia totes les estadístiques, exercicis resolts i medalles del navegador.
+          </p>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-reset-all" style="color:var(--rose);border-color:var(--rose);">
+          Reiniciar tot el progrés
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { getProgress, resetProgress, getStudentName } from '../utils/progress';
+  import { getLang, getTranslations } from '../utils/i18n';
+
+  const lang = getLang();
+  const tx = getTranslations(lang);
+  const progress = getProgress();
+  const studentName = getStudentName();
+
+  const el = (id: string) => document.getElementById(id);
+
+  if (el('stats-title')) el('stats-title')!.textContent = tx.stats.title;
+  if (el('stats-sub')) el('stats-sub')!.textContent = tx.stats.subtitle;
+  if (el('lbl-points')) el('lbl-points')!.textContent = tx.stats.points;
+  if (el('lbl-streak')) el('lbl-streak')!.textContent = tx.stats.streak;
+  if (el('lbl-exercises')) el('lbl-exercises')!.textContent = tx.stats.exercises;
+  if (el('lbl-accuracy')) el('lbl-accuracy')!.textContent = tx.stats.accuracy;
+  if (el('cert-title')) el('cert-title')!.textContent = tx.stats.certificate_title;
+  if (el('cert-sub')) el('cert-sub')!.textContent = tx.stats.certificate_desc;
+  if (el('lbl-print')) el('lbl-print')!.textContent = tx.stats.print_cert;
+  if (el('badges-heading')) el('badges-heading')!.textContent = tx.stats.badges_title;
+  if (el('badges-sub')) el('badges-sub')!.textContent = tx.stats.badges_subtitle;
+  if (el('reset-h')) el('reset-h')!.textContent = tx.stats.reset_title;
+  if (el('reset-desc')) el('reset-desc')!.textContent = lang === 'ca'
+    ? 'Reinicia totes les estadístiques, exercicis resolts i medalles del navegador.'
+    : 'Reinicia todas las estadísticas, ejercicios resueltos y medallas del navegador.';
+  if (el('btn-reset-all')) el('btn-reset-all')!.textContent = tx.stats.reset_btn;
+
+  // Values
+  if (el('val-points')) el('val-points')!.textContent = progress.totalPoints.toString();
+  if (el('val-streak')) el('val-streak')!.textContent = progress.streak.toString();
+  const exercisesDone = Object.values(progress.chapters).reduce(
+    (n, c) => n + Object.values(c.exercises || {}).filter((e) => e.completed).length, 0);
+  if (el('val-exercises')) el('val-exercises')!.textContent = exercisesDone.toString();
+
+  const accuracy = progress.totalExercises > 0
+    ? Math.round((progress.correctExercises / progress.totalExercises) * 100)
+    : 0;
+  if (el('val-accuracy')) el('val-accuracy')!.textContent = `${accuracy}%`;
+
+  // Certificate populate
+  if (el('cert-student-name')) {
+    el('cert-student-name')!.textContent = studentName || (lang === 'ca' ? 'Alumne/a de SVG' : 'Alumno/a de SVG');
+  }
+  if (el('cert-points')) el('cert-points')!.textContent = `${progress.totalPoints} pts`;
+  if (lang === 'es') {
+    if (el('cert-body')) el('cert-body')!.innerHTML = 'Ha completado satisfactoriamente las unidades interactivas de diseño vectorial, estilos, curvas de Bézier y animaciones del curso <strong>Aprende SVG</strong>.';
+  }
+  if (el('cert-date')) el('cert-date')!.textContent = new Date().toLocaleDateString(lang === 'ca' ? 'ca-ES' : 'es-ES');
+
+  // Print Certificate Button
+  document.getElementById('btn-print-cert')?.addEventListener('click', () => {
+    window.print();
+  });
+
+  // BADGES DEFINITIONS
+  const badgesList = [
+    { id: 'vector_novice', icon: '🌱', name_ca: 'Primer Traç', name_es: 'Primer Trazo', desc_ca: 'Supera el teu primer exercici SVG.', desc_es: 'Supera tu primer ejercicio SVG.' },
+    { id: 'rect_master', icon: '⬛', name_ca: 'Mestre dels Rectangles', name_es: 'Maestro de Rectángulos', desc_ca: 'Completa tots els exercicis del Capítol 2.', desc_es: 'Completa todos los ejercicios del Capítulo 2.' },
+    { id: 'circle_expert', icon: '⚪', name_ca: 'Geòmetra Circular', name_es: 'Geómetra Circular', desc_ca: 'Completa tots els exercicis del Capítol 3.', desc_es: 'Completa todos los ejercicios del Capítulo 3.' },
+    { id: 'polygon_pro', icon: '⭐', name_ca: 'Expert en Polígons', name_es: 'Experto en Polígonos', desc_ca: 'Dibuixa figures tancades al Capítol 5.', desc_es: 'Dibuja figuras cerradas en el Capítulo 5.' },
+    { id: 'path_wizard', icon: '⚡', name_ca: 'Mag dels Camins', name_es: 'Mago de los Caminos', desc_ca: 'Domina l\'atribut d a <path> (Capítol 8).', desc_es: 'Domina el atributo d en <path> (Capítulo 8).' },
+    { id: 'curve_artist', icon: '〰️', name_ca: 'Artista de Bézier', name_es: 'Artista de Bézier', desc_ca: 'Dibuixa corbes complexes i arcs (Capítol 9).', desc_es: 'Dibuja curvas complejas y arcos (Capítulo 9).' },
+    { id: 'gradient_guru', icon: '🌈', name_ca: 'Gurú dels Degradats', name_es: 'Gurú de los Degradados', desc_ca: 'Crea gradients lineals i radials (Capítol 11).', desc_es: 'Crea gradientes lineales y radiales (Capítulo 11).' },
+    { id: 'streak_3', icon: '🔥', name_ca: 'En Ratxa (3)', name_es: 'En Racha (3)', desc_ca: 'Assoleix una ratxa de 3 exercicis.', desc_es: 'Alcanza una racha de 3 ejercicios.' },
+    { id: 'streak_7', icon: '⚡', name_ca: 'Imparable (7)', name_es: 'Imparable (7)', desc_ca: 'Assoleix una ratxa de 7 exercicis.', desc_es: 'Alcanza una racha de 7 ejercicios.' },
+    { id: 'svg_ninja', icon: '🥷', name_ca: 'Ninja Vectorial', name_es: 'Ninja Vectorial', desc_ca: 'Supera com a mínim 6 capítols.', desc_es: 'Supera al menos 6 capítulos.' },
+    { id: 'svg_grandmaster', icon: '👑', name_ca: 'Gran Mestre SVG', name_es: 'Gran Maestro SVG', desc_ca: 'Completa els 12 capítols del curs.', desc_es: 'Completa los 12 capítulos del curso.' },
+  ];
+
+  const badgesContainer = document.getElementById('badges-container');
+  if (badgesContainer) {
+    let html = '';
+    badgesList.forEach((badge) => {
+      let isUnlocked = progress.badges.includes(badge.id);
+      // Auto-unlock checks if met
+      if (badge.id === 'vector_novice' && progress.correctExercises >= 1) isUnlocked = true;
+      if (badge.id === 'streak_3' && progress.streak >= 3) isUnlocked = true;
+      if (badge.id === 'streak_7' && progress.streak >= 7) isUnlocked = true;
+      if (badge.id === 'rect_master' && progress.chapters['ch2']?.completed) isUnlocked = true;
+      if (badge.id === 'circle_expert' && progress.chapters['ch3']?.completed) isUnlocked = true;
+      if (badge.id === 'polygon_pro' && progress.chapters['ch5']?.completed) isUnlocked = true;
+      if (badge.id === 'path_wizard' && progress.chapters['ch8']?.completed) isUnlocked = true;
+      if (badge.id === 'curve_artist' && progress.chapters['ch9']?.completed) isUnlocked = true;
+      if (badge.id === 'gradient_guru' && progress.chapters['ch11']?.completed) isUnlocked = true;
+
+      const name = lang === 'ca' ? badge.name_ca : badge.name_es;
+      const desc = lang === 'ca' ? badge.desc_ca : badge.desc_es;
+
+      html += `
+        <div class="badge-card ${isUnlocked ? 'unlocked' : 'locked'}">
+          <div class="badge-icon">${badge.icon}</div>
+          <div>
+            <div class="badge-name">${name}</div>
+            <div class="badge-desc">${desc}</div>
+          </div>
+        </div>
+      `;
+    });
+    badgesContainer.innerHTML = html;
+  }
+
+  // Reset Button
+  document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+    if (confirm(tx.stats.reset_confirm)) {
+      resetProgress();
+      (window as any).showToast(lang === 'ca' ? 'Progrés reiniciat' : 'Progreso reiniciado', 'info');
+      setTimeout(() => window.location.reload(), 500);
+    }
+  });
+</script>

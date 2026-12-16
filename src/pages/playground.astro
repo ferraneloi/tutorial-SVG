@@ -1,0 +1,347 @@
+﻿---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Espai lliure (Sandbox)" activePage="playground">
+  <div class="page-content" style="max-width:1450px;">
+    <div style="margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem;">
+      <div>
+        <h1 style="font-size:2rem;font-weight:800;margin-bottom:0.35rem;" id="pg-title">
+          Espai lliure (Sandbox SVG)
+        </h1>
+        <p style="color:var(--text-secondary);" id="pg-sub">
+          Experimenta lliurement amb codi SVG, utilitza eines d'inspeccio de coordenades i exporta els teus dissenys.
+        </p>
+      </div>
+
+      <!-- Quick Preset Selector -->
+      <div style="display:flex;align-items:center;gap:0.6rem;">
+        <label for="template-select" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);" id="lbl-tpl">
+          Plantilles:
+        </label>
+        <select id="template-select" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);padding:0.45rem 0.85rem;border-radius:var(--radius-sm);font-size:0.85rem;outline:none;">
+          <option value="empty">Llenc buit (300x300)</option>
+          <option value="shapes" selected>Formes basiques</option>
+          <option value="rocket">Coet espacial</option>
+          <option value="sunset">Paisatge amb degradat</option>
+          <option value="badge">Insignia geometrica</option>
+          <option value="animated">Animacio orbital</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Playground Workspace Layout -->
+    <div class="workspace-grid" style="min-height:580px;">
+      <!-- Editor Pane -->
+      <div class="editor-pane">
+        <div class="pane-header">
+          <span id="lbl-pg-editor">Editor SVG</span>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <span style="font-size:0.75rem;font-weight:600;color:var(--text-muted);">Font:</span>
+            <button class="toolbar-btn" id="pg-font-decrease" title="Reduir mida de font">A-</button>
+            <span id="pg-font-val" style="font-size:0.75rem;font-weight:700;color:var(--text-muted);min-width:28px;text-align:center;">14</span>
+            <button class="toolbar-btn" id="pg-font-increase" title="Augmentar mida de font">A+</button>
+            <div class="toolbar-divider"></div>
+            <button class="btn btn-ghost btn-sm" id="pg-copy-btn">Copiar</button>
+            <button class="btn btn-ghost btn-sm" id="pg-clear-btn" style="color:var(--rose);">Netejar</button>
+          </div>
+        </div>
+
+        <!-- Toolbar Snippets -->
+        <div class="editor-toolbar">
+          <button class="toolbar-btn" data-insert="rect">&lt;rect&gt;</button>
+          <button class="toolbar-btn" data-insert="circle">&lt;circle&gt;</button>
+          <button class="toolbar-btn" data-insert="line">&lt;line&gt;</button>
+          <button class="toolbar-btn" data-insert="polygon">&lt;polygon&gt;</button>
+          <button class="toolbar-btn" data-insert="path">&lt;path&gt;</button>
+          <button class="toolbar-btn" data-insert="text">&lt;text&gt;</button>
+          <div class="toolbar-divider"></div>
+          <button class="toolbar-btn" data-insert="gradient">&lt;gradient&gt;</button>
+          <button class="toolbar-btn" data-insert="animate">&lt;animate&gt;</button>
+        </div>
+
+        <!-- CodeMirror 6 host -->
+        <div id="pg-cm-host" class="cm-editor-host"></div>
+        <!-- Hidden textarea: fallback + sync target -->
+        <textarea id="pg-textarea" class="editor-textarea" spellcheck="false" style="display:none;"></textarea>
+      </div>
+
+      <!-- Preview Pane -->
+      <div class="preview-pane">
+        <div class="pane-header">
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span id="lbl-pg-preview">Llenc Vectorial</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <button class="toolbar-btn" id="btn-zoom-out" title="Reduir mida">-</button>
+            <span id="zoom-val" style="font-size:0.75rem;font-weight:700;color:var(--text-muted);min-width:35px;text-align:center;">100%</span>
+            <button class="toolbar-btn" id="btn-zoom-in" title="Augmentar mida">+</button>
+            <div class="toolbar-divider"></div>
+            <button class="toolbar-btn" id="btn-grid-toggle" title="Activar graella"># Graella</button>
+            <button class="toolbar-btn" id="btn-bg-toggle" title="Canviar fons">Fons</button>
+          </div>
+        </div>
+
+        <div class="svg-preview-wrapper" id="pg-canvas-wrapper" style="position:relative;">
+          <div id="pg-render-box" style="transform-origin:center center;transition:transform 0.15s ease;"></div>
+          <div class="coordinate-badge" id="pg-coord-badge">X: 0, Y: 0</div>
+        </div>
+
+        <div style="padding:0.75rem 1.25rem;background:rgba(0,0,0,0.15);border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:0.6rem;">
+          <button class="btn btn-secondary btn-sm" id="btn-download-svg">Descarregar .SVG</button>
+          <button class="btn btn-primary btn-sm" id="btn-export-png">Exportar .PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<!-- CodeMirror 6 loader: inline ESM module, bypasses Vite bundler -->
+<script type="module" is:inline>
+  window.__pgFontSize = 14;
+
+  window.__pgTemplates = {
+    empty: '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">\n  <!-- Comenca a dibuixar aqui -->\n</svg>',
+    shapes: '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">\n  <rect x="20" y="20" width="260" height="260" rx="20" fill="#1e1b4b" stroke="#6366f1" stroke-width="3" />\n  <circle cx="90" cy="100" r="45" fill="#f43f5e" />\n  <rect x="165" y="55" width="90" height="90" rx="12" fill="#06b6d4" />\n  <polygon points="150,170 210,250 90,250" fill="#10b981" />\n  <line x1="40" y1="260" x2="260" y2="260" stroke="#f59e0b" stroke-width="4" stroke-linecap="round" />\n</svg>',
+    rocket: '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">\n  <defs>\n    <linearGradient id="spaceSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a" /><stop offset="100%" stop-color="#1e1b4b" /></linearGradient>\n    <linearGradient id="fire" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#ef4444" /></linearGradient>\n  </defs>\n  <rect width="300" height="300" fill="url(#spaceSky)" rx="16" />\n  <polygon points="150,220 135,260 165,260" fill="url(#fire)" />\n  <polygon points="120,170 90,210 120,210" fill="#ef4444" />\n  <polygon points="180,170 210,210 180,210" fill="#ef4444" />\n  <path d="M 150 50 Q 185 130 180 200 H 120 Q 115 130 150 50 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" />\n  <circle cx="150" cy="115" r="20" fill="#0284c7" stroke="#38bdf8" stroke-width="4" />\n</svg>',
+    sunset: '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">\n  <defs><linearGradient id="sunsetGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fdba74" /><stop offset="50%" stop-color="#f43f5e" /><stop offset="100%" stop-color="#581c87" /></linearGradient></defs>\n  <rect width="300" height="300" fill="url(#sunsetGrad)" rx="16" />\n  <circle cx="150" cy="140" r="50" fill="#fef08a" opacity="0.9" />\n  <polygon points="0,300 80,180 180,300" fill="#3b0764" opacity="0.7" />\n  <polygon points="100,300 200,160 300,300" fill="#1e1b4b" opacity="0.9" />\n</svg>',
+    badge: '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">\n  <rect width="300" height="300" fill="#0f172a" rx="16" />\n  <circle cx="150" cy="150" r="110" fill="none" stroke="#6366f1" stroke-width="4" stroke-dasharray="10 6" />\n  <polygon points="150,60 220,150 150,240 80,150" fill="#4338ca" stroke="#818cf8" stroke-width="4" />\n  <text x="150" y="156" fill="#ffffff" font-size="20" font-weight="bold" text-anchor="middle">SVG MASTER</text>\n</svg>',
+    animated: '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">\n  <rect width="300" height="300" fill="#0b0f19" rx="16" />\n  <circle cx="150" cy="150" r="25" fill="#f59e0b"><animate attributeName="r" values="20; 28; 20" dur="2s" repeatCount="indefinite" /></circle>\n  <g><animateTransform attributeName="transform" type="rotate" from="0 150 150" to="360 150 150" dur="5s" repeatCount="indefinite" /><circle cx="150" cy="70" r="12" fill="#06b6d4" /></g>\n</svg>'
+  };
+
+  (async () => {
+    try {
+      const B = 'https://esm.sh';
+      const { EditorView, lineNumbers, highlightActiveLine, highlightActiveLineGutter, keymap } = await import(B + '/@codemirror/view@6');
+      const { EditorState }        = await import(B + '/@codemirror/state@6');
+      const { xml }                = await import(B + '/@codemirror/lang-xml@6');
+      const { defaultKeymap, indentWithTab } = await import(B + '/@codemirror/commands@6');
+      const { syntaxHighlighting, defaultHighlightStyle } = await import(B + '/@codemirror/language@6');
+
+      const host = document.getElementById('pg-cm-host');
+      if (!host) return;
+
+      const makeTheme = (fs) => EditorView.theme({
+        '&': { background: 'var(--bg-editor)', color: 'var(--text-code)', height: '100%' },
+        '.cm-scroller': { fontFamily: "'JetBrains Mono',monospace", fontVariantLigatures: 'none', fontFeatureSettings: '"liga" 0,"calt" 0', fontSize: fs + 'px', lineHeight: '1.65', overflow: 'auto' },
+        '.cm-content': { caretColor: 'var(--accent-hover)', padding: '0.6rem 0', minHeight: '480px' },
+        '.cm-line': { padding: '0 1rem' },
+        '.cm-focused': { outline: 'none' },
+        '.cm-selectionBackground,::selection': { background: 'rgba(99,102,241,0.3) !important' },
+        '.cm-cursor': { borderLeftColor: 'var(--accent-hover)', borderLeftWidth: '2px' },
+        '.cm-gutters': { background: 'rgba(0,0,0,0.25)', borderRight: '1px solid var(--border)', color: 'var(--text-muted)', fontSize: Math.max(10,fs-2)+'px', userSelect: 'none' },
+        '.cm-lineNumbers .cm-gutterElement': { padding: '0 0.5rem 0 0.4rem', textAlign: 'right', minWidth: '2.4rem' },
+        '.cm-activeLineGutter': { background: 'rgba(99,102,241,0.13)', color: 'var(--accent-hover)' },
+        '.cm-activeLine': { background: 'rgba(99,102,241,0.07)' },
+      });
+
+      const rb = document.getElementById('pg-render-box');
+      const badge = document.getElementById('pg-coord-badge');
+      function attachCoords() {
+        const svg = rb && rb.querySelector('svg');
+        if (!svg || !badge) return;
+        svg.addEventListener('mousemove', (e) => {
+          const r = svg.getBoundingClientRect(), vb = svg.viewBox && svg.viewBox.baseVal;
+          let x = e.clientX - r.left, y = e.clientY - r.top;
+          if (vb && vb.width > 0) { x = Math.round((x/r.width)*vb.width+vb.x); y = Math.round((y/r.height)*vb.height+vb.y); }
+          else { x = Math.round(x); y = Math.round(y); }
+          badge.textContent = 'X: '+x+', Y: '+y;
+        });
+      }
+      function render(code) { if (rb) { rb.innerHTML = code; attachCoords(); } }
+
+      const buildExt = (fs) => [
+        lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(),
+        syntaxHighlighting(defaultHighlightStyle), xml(),
+        keymap.of([...defaultKeymap, indentWithTab]),
+        makeTheme(fs),
+        EditorView.updateListener.of((u) => {
+          if (!u.docChanged) return;
+          const code = u.state.doc.toString();
+          const ta = document.getElementById('pg-textarea');
+          if (ta) ta.value = code;
+          render(code);
+        }),
+      ];
+
+      const startCode = window.__pgTemplates.shapes;
+      const view = new EditorView({ state: EditorState.create({ doc: startCode, extensions: buildExt(window.__pgFontSize) }), parent: host });
+      window.__pgCmView = view;
+
+      const ta = document.getElementById('pg-textarea');
+      if (ta) ta.value = startCode;
+      render(startCode);
+
+      const fvEl = document.getElementById('pg-font-val');
+      const applyFs = (sz) => {
+        window.__pgFontSize = sz;
+        if (fvEl) fvEl.textContent = sz;
+        view.setState(EditorState.create({ doc: view.state.doc.toString(), extensions: buildExt(sz) }));
+      };
+      document.getElementById('pg-font-increase') && document.getElementById('pg-font-increase').addEventListener('click', () => applyFs(Math.min(24, window.__pgFontSize+1)));
+      document.getElementById('pg-font-decrease') && document.getElementById('pg-font-decrease').addEventListener('click', () => applyFs(Math.max(10, window.__pgFontSize-1)));
+
+    } catch(err) {
+      console.warn('[CM] CDN error, using textarea fallback.', err);
+      const host = document.getElementById('pg-cm-host');
+      if (host) host.style.display = 'none';
+      const ta = document.getElementById('pg-textarea');
+      if (ta) {
+        ta.style.removeProperty('display');
+        ta.value = window.__pgTemplates.shapes;
+        const rb = document.getElementById('pg-render-box');
+        if (rb) rb.innerHTML = ta.value;
+        ta.addEventListener('input', () => { if (rb) rb.innerHTML = ta.value; });
+      }
+      const fv = document.getElementById('pg-font-val');
+      ['pg-font-increase','pg-font-decrease'].forEach((id,i) => {
+        const btn = document.getElementById(id);
+        if (btn) btn.addEventListener('click', () => {
+          window.__pgFontSize = i===0 ? Math.min(24,window.__pgFontSize+1) : Math.max(10,window.__pgFontSize-1);
+          if (ta) ta.style.fontSize = window.__pgFontSize+'px';
+          if (fv) fv.textContent = window.__pgFontSize;
+        });
+      });
+    }
+  })();
+</script>
+
+<script>
+  import { getLang, getTranslations } from '../utils/i18n';
+
+  const lang = getLang();
+  if (lang === 'es') {
+    const g = document.getElementById('btn-grid-toggle');
+    if (g) { g.textContent = '# Cuadrícula'; g.title = 'Activar cuadrícula'; }
+  }
+  const tx = getTranslations(lang);
+  const el = (id) => document.getElementById(id);
+
+  if (el('pg-title'))         el('pg-title').textContent         = tx.playground.title;
+  if (el('pg-sub'))           el('pg-sub').textContent           = tx.playground.subtitle;
+  if (el('lbl-tpl'))          el('lbl-tpl').textContent          = tx.playground.templates.label + ':';
+  if (el('lbl-pg-editor'))    el('lbl-pg-editor').textContent    = tx.playground.editor;
+  if (el('lbl-pg-preview'))   el('lbl-pg-preview').textContent   = tx.playground.preview;
+  if (el('btn-download-svg')) el('btn-download-svg').textContent = tx.playground.download_svg;
+  if (el('btn-export-png'))   el('btn-export-png').textContent   = tx.playground.download_png;
+
+  function getPgCode() {
+    const v = window.__pgCmView;
+    if (v) return v.state.doc.toString();
+    const ta = document.getElementById('pg-textarea');
+    return ta ? ta.value : '';
+  }
+
+  function setPgCode(code) {
+    const v = window.__pgCmView;
+    if (v) {
+      v.dispatch({ changes: { from: 0, to: v.state.doc.length, insert: code } });
+    } else {
+      const ta = document.getElementById('pg-textarea');
+      if (ta) { ta.value = code; const rb = document.getElementById('pg-render-box'); if (rb) rb.innerHTML = code; }
+    }
+  }
+
+  const renderBox  = document.getElementById('pg-render-box');
+  const canvasWrap = document.getElementById('pg-canvas-wrapper');
+
+  // Template select
+  const tplSelect = document.getElementById('template-select');
+  if (tplSelect) tplSelect.addEventListener('change', () => {
+    const tpls = window.__pgTemplates || {};
+    if (tpls[tplSelect.value]) setPgCode(tpls[tplSelect.value]);
+  });
+
+  // Zoom
+  let zoom = 1.0;
+  const zoomEl = document.getElementById('zoom-val');
+  const zoomIn  = document.getElementById('btn-zoom-in');
+  const zoomOut = document.getElementById('btn-zoom-out');
+  if (zoomIn)  zoomIn.addEventListener('click',  () => { zoom = Math.min(2.5, zoom+0.25); if (renderBox) renderBox.style.transform='scale('+zoom+')'; if (zoomEl) zoomEl.textContent=Math.round(zoom*100)+'%'; });
+  if (zoomOut) zoomOut.addEventListener('click', () => { zoom = Math.max(0.5, zoom-0.25); if (renderBox) renderBox.style.transform='scale('+zoom+')'; if (zoomEl) zoomEl.textContent=Math.round(zoom*100)+'%'; });
+
+  // Grid
+  let gridOn = false;
+  const gridBtn = document.getElementById('btn-grid-toggle');
+  if (gridBtn) gridBtn.addEventListener('click', () => { gridOn=!gridOn; canvasWrap && canvasWrap.classList.toggle('checkered', gridOn); });
+
+  // BG
+  let bgIdx = 0;
+  const bgColors = ['var(--bg-preview)', '#ffffff', '#000000'];
+  const bgBtn = document.getElementById('btn-bg-toggle');
+  if (bgBtn) bgBtn.addEventListener('click', () => { bgIdx=(bgIdx+1)%3; if (canvasWrap) canvasWrap.style.backgroundColor=bgColors[bgIdx]; });
+
+  // Snippets
+  const snippets = {
+    rect:     '<rect x="30" y="30" width="100" height="60" rx="8" fill="#3b82f6" />\n',
+    circle:   '<circle cx="150" cy="150" r="40" fill="#f43f5e" />\n',
+    line:     '<line x1="20" y1="20" x2="280" y2="280" stroke="#10b981" stroke-width="4" />\n',
+    polygon:  '<polygon points="150,50 200,180 100,180" fill="#eab308" />\n',
+    path:     '<path d="M 50 150 Q 150 50 250 150" fill="none" stroke="#a855f7" stroke-width="5" />\n',
+    text:     '<text x="150" y="150" font-size="22" fill="#ffffff" text-anchor="middle">SVG Text</text>\n',
+    gradient: '<defs>\n  <linearGradient id="grad1" x1="0" y1="0" x2="1" y2="0">\n    <stop offset="0%" stop-color="#6366f1"/>\n    <stop offset="100%" stop-color="#ec4899"/>\n  </linearGradient>\n</defs>\n',
+    animate:  '<animate attributeName="r" values="30; 50; 30" dur="2s" repeatCount="indefinite" />\n',
+  };
+
+  document.querySelectorAll('[data-insert]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const snippet = snippets[btn.getAttribute('data-insert')||''];
+      if (!snippet) return;
+      const v = window.__pgCmView;
+      if (v) {
+        const sel = v.state.selection.main;
+        v.dispatch({ changes: { from: sel.from, to: sel.to, insert: snippet }, selection: { anchor: sel.from + snippet.length } });
+        v.focus();
+      } else {
+        const ta = document.getElementById('pg-textarea');
+        if (!ta) return;
+        const s = ta.selectionStart, e = ta.selectionEnd;
+        ta.value = ta.value.substring(0,s) + snippet + ta.value.substring(e);
+        ta.selectionStart = ta.selectionEnd = s + snippet.length;
+        ta.focus();
+        const rb = document.getElementById('pg-render-box');
+        if (rb) rb.innerHTML = ta.value;
+      }
+    });
+  });
+
+  // Copy
+  const copyBtn = document.getElementById('pg-copy-btn');
+  if (copyBtn) copyBtn.addEventListener('click', () => { navigator.clipboard.writeText(getPgCode()); window.showToast(tx.playground.copied, 'success'); });
+
+  // Clear
+  const clearBtn = document.getElementById('pg-clear-btn');
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    const empty = (window.__pgTemplates && window.__pgTemplates.empty) || '<svg width="300" height="300" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">\n  \n</svg>';
+    setPgCode(empty);
+  });
+
+  // Download SVG
+  const dlSvg = document.getElementById('btn-download-svg');
+  if (dlSvg) dlSvg.addEventListener('click', () => {
+    const blob = new Blob([getPgCode()], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download='vector_drawing.svg';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+  });
+
+  // Export PNG
+  const dlPng = document.getElementById('btn-export-png');
+  if (dlPng) dlPng.addEventListener('click', () => {
+    const svgEl = renderBox && renderBox.querySelector('svg');
+    if (!svgEl) return;
+    const data = new XMLSerializer().serializeToString(svgEl);
+    const blob = new Blob([data], { type: 'image/svg+xml;charset=utf-8' });
+    const burl = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = svgEl.clientWidth||300; c.height = svgEl.clientHeight||300;
+      const ctx = c.getContext('2d'); if (!ctx) return;
+      ctx.drawImage(img,0,0);
+      const a = document.createElement('a'); a.href=c.toDataURL('image/png'); a.download='vector_drawing.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(burl);
+    };
+    img.src = burl;
+  });
+</script>
